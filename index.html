@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Onnis Heimweg</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onnis Heimweg">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:'Mountains of Christmas';font-weight:700;font-display:swap;src:url(mountains-of-christmas-700.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(nunito-600.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(nunito-800.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url(nunito-900.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light;--ink:#3B2A1A;--paper:#FFFDF7;--red:#C8302C;--gold:#F2B632;--night:#1d2350}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--night)}
+body{font:700 17px/1.4 Nunito,"Arial Rounded MT Bold",sans-serif;color:var(--ink);position:fixed;inset:0}
+[hidden]{display:none!important}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;font-weight:900;color:inherit;cursor:pointer;touch-action:manipulation;border:2.5px solid var(--ink);border-radius:16px;background:var(--paper);min-height:48px;padding:8px 18px;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #4aa3ff;outline-offset:2px}
+.red{background:var(--red);color:#fff}.gold{background:var(--gold)}
+.round{width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.round svg{width:26px;height:26px}
+h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:var(--red);margin:0;line-height:1.05}
+.screen{position:absolute;inset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Titel */
+#title{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(14px,4vh,48px) 16px 10px}
+#title h1{font-size:clamp(52px,min(15vw,19vh),124px);color:#fff;text-align:center;text-shadow:0 4px 0 var(--red),0 8px 24px #0008}
+.who{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:auto;margin-top:clamp(8px,3vh,30px)}
+.who button{font-size:clamp(22px,4vh,30px);padding:10px 26px;min-width:150px;border-radius:22px}
+.who small{display:block;font-size:14px;font-weight:800}
+.foot{display:flex;gap:10px;align-items:center;color:#fff;font-size:13px}
+.foot button{color:var(--ink);font-size:15px;min-height:44px;padding:4px 14px}
+/* Karte */
+#map{background:#BCD3DB}
+#mapScroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#mapIn{position:relative;aspect-ratio:1380/970;margin:auto}
+#mapIn img{width:100%;height:100%;display:block;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border-radius:50%;font-size:26px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--ink)}
+.node:active{transform:translate(-50%,-46%)}
+.node.lock{background:#b9c3c9;color:#6b7880}
+.node.now{background:var(--gold);color:var(--ink);animation:puls 1.1s ease-in-out infinite alternate}
+@keyframes puls{to{scale:1.14}}
+.node span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-size:13px;line-height:1.1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:3px 8px;white-space:nowrap}
+#map .bar{background:var(--paper);border-bottom:3px solid var(--ink);height:68px;padding-block:7px}
+#map .bar>button{flex:none}#mName{display:block;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;line-height:32px}
+@media(max-width:420px){#map .bar{gap:5px;padding-inline:6px}#mBack{width:44px;height:44px}#mName,#mTour,#mHats{font-size:14px;padding:4px 9px}#mHats{gap:4px}#mHats svg{width:17px;height:17px}}
+#mapScroll{top:68px!important;background:#EADBB6}
+#mapEnd{height:0}#map:has(#tour:not([hidden])) #mapEnd{height:170px}
+#mOnni{position:absolute;inset:auto;width:92px;height:92px;transform:translate(-50%,-112%);pointer-events:none}
+.node.hier{background:var(--gold);color:var(--ink);scale:1.18;z-index:2}
+#tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(620px,94vw);background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:10px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:3}
+#tour p{margin:0;font-size:clamp(16px,2.6vh,20px);line-height:1.3}#tour b{color:var(--red);display:block;font-size:1.15em}#tour button{flex:none;font-size:15px}
+.stimmen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stimmen button{padding:8px;overflow-wrap:anywhere}.stimmen small{display:block;font-size:13px;font-weight:600}
+.pin{display:flex;gap:14px;justify-content:center;margin:8px}.pin i{width:22px;height:22px;border:3px solid var(--ink);border-radius:50%}.pin i.on{background:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:9px;justify-content:center}.pad button{min-height:54px;padding:0;font-size:24px;display:grid;place-items:center}.pad svg{width:24px;height:24px}
+@media(max-height:480px){.pad{grid-template-columns:repeat(6,60px)}.pad span{display:none}.pad button{min-height:46px}}
+@media(max-width:480px){#hZiel span{display:none}#hud .pill{padding:4px 9px;font-size:15px;min-height:40px;gap:4px}#hud .pill svg{width:18px;height:18px}.bar{gap:6px;padding:10px 8px}#mTour{padding:5px 10px;font-size:15px}}
+.med{position:absolute;top:-13px;left:50%;transform:translateX(-50%);display:flex}
+.med svg{width:20px;height:20px}
+.bar{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 12px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.pill{background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:5px 14px;display:flex;gap:7px;align-items:center;font-weight:900;font-size:18px;min-height:46px;white-space:nowrap}
+.pill svg{width:22px;height:22px}
+.sp{flex:1}
+/* Spiel */
+#hud .bar{align-items:flex-start}
+#touch button{position:absolute;bottom:18px;width:84px;height:84px;border-radius:50%;padding:0;background:#fffdf7d9;display:grid;place-items:center;touch-action:none}
+#touch svg{width:40px;height:40px}
+#bL{left:16px}#bR{left:114px}#bJ{right:18px;background:#f2b632e6!important;width:98px!important;height:98px!important}
+@media(max-width:400px){#touch button{width:74px;height:74px}#bR{left:98px}#bJ{width:88px!important;height:88px!important}}
+@media(max-height:480px){#touch button{width:66px;height:66px;bottom:6px}#bR{left:92px}#bJ{width:76px!important;height:76px!important}#touch svg{width:32px;height:32px}#tip{top:62px}}
+#touch.bahn #bL{bottom:126px}#touch.bahn #bR{left:16px}
+@media(max-height:480px){#touch.bahn #bL{bottom:82px}}
+#touch button[hidden]{display:none}
+#touch.aus{display:none}
+#tip{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:8px 18px;text-align:center;width:max-content;max-width:min(520px,86vw);font-size:18px;pointer-events:none}
+/* Karten-Fenster */
+#modal{background:#141a3dB3;display:grid;place-items:center;padding:10px;overflow:auto;z-index:5}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:26px;padding:clamp(12px,3vh,26px) clamp(14px,4vw,34px);width:min(680px,100%);max-height:100%;overflow:auto;text-align:center;position:relative;touch-action:pan-y}
+.card h2{font-size:min(clamp(32px,6.5vh,46px),9vw);margin-bottom:6px}
+.card p{margin:6px auto 12px;font-size:clamp(17px,2.9vh,21px);max-width:34em}
+.qhead{display:flex;align-items:center;gap:12px;text-align:left;justify-content:center}
+.qhead p{margin:0;font-size:clamp(19px,3.6vh,26px);line-height:1.25;font-weight:900}
+.fig{margin:clamp(6px,2vh,18px) 0;min-height:10px}
+.pic{display:inline-block;width:clamp(38px,8.6vh,60px);height:clamp(38px,8.6vh,60px);vertical-align:middle}
+.pic svg{width:100%;height:100%;display:block}
+.weg{opacity:.22}
+.row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.sum{display:flex;gap:10px;align-items:center;justify-content:center}.sum>b{font-size:36px}
+.letter{font-size:clamp(56px,14vh,96px);font-weight:900;line-height:1;color:var(--red)}
+.big{font-size:clamp(34px,8.5vh,58px);font-weight:900;line-height:1.2}
+.big.gl{font-size:clamp(28px,6.5vh,42px)}
+.seq{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+i{font-style:normal}
+.seq i{background:#DCEBF1;border-radius:12px;padding:4px 13px;font-size:clamp(24px,5.5vh,36px);font-weight:900}
+i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:inline-block;font-weight:900}
+.grid3{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#DCEBF1;border-radius:16px;padding:6px}
+.grid3 .pic{width:clamp(34px,8vh,58px);height:clamp(34px,8vh,58px)}
+.grid3 .q{display:grid;place-items:center;font-size:28px}
+.schatten svg{filter:brightness(0) opacity(.75)}.schatten .pic{width:100px;height:100px}
+.teller{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:170px}.teller .pic{width:34px;height:34px}
+.opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opts button{font-size:clamp(22px,4.4vh,32px);min-width:92px;min-height:64px;padding:8px 18px;display:grid;place-items:center}
+.opts .long{font-size:clamp(18px,3.4vh,24px)}
+.opts .bad{opacity:.3;box-shadow:none}.opts .good{background:#7fd6a0}
+.shake{animation:sh .35s}@keyframes sh{25%{translate:-8px}75%{translate:8px}}
+.slots,.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.slots b{width:clamp(34px,9vw,54px);height:clamp(42px,10vh,60px);border-bottom:5px solid var(--ink);font-size:clamp(26px,6vh,38px);font-weight:900;display:grid;place-items:center}
+.slots b.vor{color:#3b2a1a4d}
+.tiles button{width:clamp(44px,11vw,60px);height:clamp(48px,11vh,60px);padding:0;font-size:28px;background:var(--gold)}
+.tiles button.used{opacity:.15;box-shadow:none}
+  .slots.breit b{width:clamp(48px,14vw,76px)}
+.tiles.futter button{width:64px;height:60px;background:var(--paper)}.tiles.futter .pic{width:44px;height:44px}.tiles.futter .fertig{width:auto;padding:0 18px;background:var(--red);font-size:20px}.tiles.futter .used{opacity:.25}
+.napf{display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;width:min(250px,45vw);min-height:90px;background:#DCEBF1;border-radius:20px;padding:8px}.napf .pic{width:38px;height:38px}.slots .portrait{margin:0;width:110px;height:110px}
+.tiles.memo{display:grid;grid-template-columns:repeat(auto-fit,72px);max-width:330px;margin:10px auto;gap:10px}.tiles.memo button{width:72px;height:72px}.tiles.memo .good{background:#7fd6a0}.tiles.memo .pic{width:52px;height:52px}.card:has(.memo) .slots,.card:has(.memo) .fig,.card:has(.futter) .fig{display:none}
+#msg{min-height:1.5em;margin:8px 0 0;font-size:18px;font-weight:900;color:#2c7a50}
+.portrait{width:clamp(80px,20vh,150px);height:clamp(80px,20vh,150px);margin:0 auto;display:block;position:static}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.meds{display:flex;gap:18px;justify-content:center;margin:8px 0}.meds div{font-size:14px;width:104px;line-height:1.2}.meds svg{width:54px;height:54px;display:block;margin:0 auto 4px}
+@media(max-height:480px){.card .portrait{width:62px;height:62px}.meds svg{width:36px;height:36px}.meds{margin:4px 0}.card .slots b{height:36px;font-size:24px}.card .slots{margin:4px 0}.card h2{font-size:30px;margin:0}.card>p{margin:4px auto 6px}.btns{margin-top:6px}.card>.btns:last-child{position:sticky;bottom:-12px;background:var(--paper);padding:6px 0}}
+.off{opacity:.28;filter:grayscale(1)}
+.hats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.hats button{padding:6px;font-size:14px;min-height:112px}.hats canvas{position:static;width:76px;height:76px;margin:auto}
+.hats .on{background:var(--gold)}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;text-align:left;margin:6px 0 14px;font-size:16px}
+.set h3{grid-column:1/-1;margin:8px 0 0;color:var(--red);font-size:20px}
+.set small{display:block;font-weight:600}
+.set button{min-height:44px;font-size:15px;padding:4px 14px}
+.set input{font:inherit;font-size:16px;border:2.5px solid var(--ink);border-radius:12px;padding:8px 12px;width:150px;-webkit-user-select:text;user-select:text;background:#fff;color:var(--ink)}
+.log{text-align:left;font-weight:600;font-size:15px;border-top:2px solid #3b2a1a33;padding-top:10px;-webkit-user-select:text;user-select:text}
+.log h3{margin:0 0 4px;color:var(--red);font-size:18px}.log ul{margin:2px 0 10px;padding-left:20px}
+.ver{font-size:13px;font-weight:600;margin-top:14px!important}
+.urk{border:4px double var(--red);border-radius:16px;padding:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="title" class="screen" hidden>
+  <h1>Onnis Heimweg</h1>
+  <div class="who" id="who"></div>
+  <div class="foot"><button id="parents">Für Eltern</button><button id="voll" hidden>Vollbild</button><span id="ver"></span></div>
+</section>
+
+<section id="map" class="screen" hidden>
+  <div id="mapScroll"><div id="mapIn"><img src="karte.svg" alt="Landkarte vom Taunus bis zum Nordpol"><div id="nodes"></div><canvas id="mOnni"></canvas></div><div id="mapEnd"></div></div>
+  <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><button class="pill" id="mTour">Weg zeigen</button><button class="pill" id="mHats"></button></div>
+  <div id="tour" hidden><p id="tourT"></p><button class="red" id="tourX">Überspringen</button></div>
+</section>
+
+<section id="hud" hidden>
+  <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div></div>
+  <div id="tip" hidden></div>
+  <div id="touch"><button id="bL" aria-label="Nach links"></button><button id="bR" aria-label="Nach rechts"></button><button id="bJ" aria-label="Springen"></button></div>
+</section>
+
+<section id="modal" class="screen" hidden></section>
+
+<script src="raetsel.js"></script>
+<script src="figuren.js"></script>
+<script src="spiele.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
