@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.2.3';
+const VERSION = '2.3.0';
 const CHANGELOG = [
+  ['2.3.0', '29.12.2026', ['2. Klasse: keine Malaufgaben mehr, dafür größere Zahlen bei Plus und Minus bis 100, auch als Kettenaufgaben', '2. Klasse: 15 verschiedene Textaufgaben, etwa jede dritte Rechenaufgabe ist eine Geschichte', '2. Klasse: Bilder-Sudoku mit 4 mal 4 Feldern, es wird im Lauf der Reise schwieriger', '2. Klasse: Sind alle Herzen weg, beginnt die Station von vorn. Unter „Für Eltern“ lässt sich „Ab letztem Abschnitt“ wählen. Bei Brummel geht es immer mit der aktuellen Runde weiter', '2. Klasse: Brummel wirft schneller und auf vier Bahnen', '2. Klasse: In der Nordsee gibt es keine Fünfer- und Viererreihe mehr', 'Zeitmessung mit Bestzeit in den Stationen 1, 4 und 5, je Kind einstellbar', 'Vorschule: Beim Klettern steuert das Kind selbst. Es tippt auf einen Stein, dann springt Onni dorthin', 'Vorschule: acht kleine Geschichten mit Bildern, Bilder-Sudoku mit 3 mal 3 Feldern, Zahlen bis 12', 'Vorschule: Die Warnfarbe der Bahn bleibt, bis der Schneeball vorbei ist. Die Bälle sind etwas schneller', 'Vorschule: Spielen mit Herzen ist unter „Für Eltern“ einschaltbar', 'Onni wandert nach jeder Station auf der Landkarte zum nächsten Feld, auch im Testmodus', 'Alle neuen Sätze sind mit Erzähler und Wichtel aufgenommen']],
   ['2.2.3', '29.12.2026', ['Die goldenen Buchstaben am Ende jeder Station sind jetzt wirklich golden, auch beim Zauberwort am Schluss', 'Der neu gewonnene Buchstabe springt groß ins Bild']],
   ['2.2.2', '29.12.2026', ['Web-Fassung: läuft ohne Claude unter eigener Adresse, der Spielstand bleibt auf dem Gerät', 'Zwei aufgenommene Stimmen: Erzähler und Wichtel', 'Neutrale Startnamen „Stern“ und „Flocke“, änderbar unter „Für Eltern“', 'Vorgelesene Begrüßung und Dank ohne Namen']],
   ['2.2.1', '29.12.2026', ['iPhone: Die Knöpfe oben auf der Landkarte („Weg zeigen“) ragen nicht mehr aus ihrem Rahmen']],
@@ -53,7 +54,7 @@ function mergeSave(o) { // Fortschritt geht nie verloren: von jedem Gerät zähl
     const A = S.ps[k], B = o.ps[k]; if (!B) continue;
     if ((B.gen || 0) > A.gen) { S.ps[k] = { ...fresh(B.name, B.stufe), ...B }; continue; }
     if ((B.gen || 0) < A.gen) continue;
-    const lv = { ...A.lv }; for (const i in B.lv || {}) { const a = lv[i] || { m: [0, 0, 0], stars: 0 }, b = B.lv[i]; lv[i] = { m: a.m.map((v, j) => (v || b.m[j] ? 1 : 0)), stars: Math.max(a.stars, b.stars) }; }
+    const lv = { ...A.lv }; for (const i in B.lv || {}) { const a = lv[i] || { m: [0, 0, 0], stars: 0 }, b = B.lv[i]; lv[i] = { m: a.m.map((v, j) => (v || b.m[j] ? 1 : 0)), stars: Math.max(a.stars, b.stars), ...(a.z || b.z ? { z: Math.min(a.z || 1e9, b.z || 1e9) } : {}) }; }
     S.ps[k] = { ...A, ...((B.ts || 0) > A.ts ? B : {}), lv };
   }
 }
@@ -112,7 +113,7 @@ const packs = {}; let quelle = null;
 const intern = window.ONNI_PAKET; // nur in der Laptop-Datei: Stimmen stecken in der Seite selbst
 const ausText = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
 function ladeStimme(n) { // Verzeichnis und Tonpakete holen, Pakete enthalten viele kurze MP3 hintereinander
-  return (packs[n] ??= (async () => { const ix = intern ? JSON.parse($(`stimme-${n}`).textContent) : await (await fetch(`stimme-${n}.json`)).json(); const teile = {}; return { hat: (k) => k in ix, hol: async (k) => { const [t, von, len] = ix[k]; teile[t] ??= intern ? Promise.resolve().then(() => ausText($(`stimme-${n}-${t}`).textContent.trim())) : fetch(`stimme-${n}-${t}.mp3`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); let buf; try { buf = await teile[t]; } catch (e) { delete teile[t]; throw e; } return ac.decodeAudioData(buf.slice(von, von + len)); } }; })().catch((e) => { delete packs[n]; throw e; }));
+  return (packs[n] ??= (async () => { const ix = intern ? JSON.parse($(`stimme-${n}`).textContent) : await (await fetch(`stimme-${n}.json?v=${VERSION}`)).json(); const teile = {}; return { hat: (k) => k in ix, hol: async (k) => { const [t, von, len] = ix[k]; teile[t] ??= intern ? Promise.resolve().then(() => ausText($(`stimme-${n}-${t}`).textContent.trim())) : fetch(`stimme-${n}-${t}.mp3`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); let buf; try { buf = await teile[t]; } catch (e) { delete teile[t]; throw e; } return ac.decodeAudioData(buf.slice(von, von + len)); } }; })().catch((e) => { delete packs[n]; throw e; }));
 }
 const welche = () => (VO.src.startsWith('rec:') ? VO.src.slice(4) : STIMMEN[0][0]);
 function say(text, force, src = VO.src) {
@@ -149,13 +150,27 @@ function showTitle() {
   $('who').innerHTML = ['a', 'b'].map((k) => { const p = S.ps[k], n = Object.keys(p.lv).length; return `<button data-k="${k}" class="${k === 'a' ? 'gold' : 'red'}">${esc(p.name)}<small>${n ? (n === 7 ? 'Onni ist zu Hause!' : `Level ${n + 1} von 7`) : 'Neues Abenteuer'}</small><small>${p.stufe === 'klein' ? 'Vorschule' : '2. Klasse'}</small></button>`; }).join('');
   for (const b of $('who').children) b.onclick = () => { cur = b.dataset.k; audio(); sfx.ok(); showMap(true); };
 }
-function showMap(greet) {
-  W = null; go('map'); const p = prof(), done = LEVELS.findIndex((_, i) => !p.lv[i]), now = done < 0 || cur === 't' ? 99 : done;
+// Einstellungen je Kind mit Standardwerten
+const mitHerz = (p) => p.stufe !== 'klein' || !!p.herzen;
+const mitUhr = (p) => p.uhr ?? p.stufe !== 'klein';
+const UHR = [0, 3, 4]; // Stationen mit Zeitmessung
+const zeit = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let gehId = 0;
+// Onni wandert auf der Karte von einer Station zur anderen
+function wandern(von, nach, fertig) {
+  const id = ++gehId, d = Math.sign(nach - von), P = []; for (let k = von; k !== nach + d; k += d) P.push(LEVELS[k].at); const dauer = Math.min(3.2, 1.5 * (P.length - 1)); let t0 = 0;
+  const tick = (ts) => { if (id !== gehId || scr !== 'map' || tourOn) return; t0 ||= ts; const q = Math.min(1, (ts - t0) / 1000 / dauer), e = q * q * (3 - 2 * q) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(e)), f = e - i, a = P[i], b = P[i + 1], at = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; placeOnni(at, q < 1 ? 1 : 0, ts / 1000, b[0] < a[0] ? -1 : 1); mapTo(at); if (q < 1) requestAnimationFrame(tick); else fertig?.(); };
+  requestAnimationFrame(tick);
+}
+function showMap(greet, von) {
+  gehId++;
+  W = null; go('map'); const p = prof(), done = LEVELS.findIndex((_, i) => !p.lv[i]), now = done < 0 || cur === 't' ? 99 : done, hier = cur === 't' ? TP.at || 0 : Math.min(now, 6), los = von != null && von !== hier;
   $('mName').textContent = p.name; $('mHats').innerHTML = ico.hat + ico.star + starsOf(p);
-  $('nodes').innerHTML = LEVELS.map((l, i) => { const r = p.lv[i]; return `<button class="node ${i > now ? 'lock' : i === now ? 'now' : ''}" style="left:${l.at[0] / 13.8}%;top:${l.at[1] / 9.7}%" data-i="${i}" aria-label="Level ${i + 1}: ${l.n}">${i + 1}${r ? `<div class="med">${r.m.map((m) => `<div class="${m ? '' : 'off'}">${ico.star}</div>`).join('')}</div>` : ''}<span>${i === 6 ? 'Werkstatt des<br>Weihnachtsmanns' : l.place}</span></button>`; }).join('');
+  $('nodes').innerHTML = LEVELS.map((l, i) => { const r = p.lv[i]; return `<button class="node ${i > now ? 'lock' : i === hier && !los && (now < 99 || cur === 't') ? 'now' : ''}" style="left:${l.at[0] / 13.8}%;top:${l.at[1] / 9.7}%" data-i="${i}" aria-label="Level ${i + 1}: ${l.n}">${i + 1}${r ? `<div class="med">${r.m.map((m) => `<div class="${m ? '' : 'off'}">${ico.star}</div>`).join('')}</div>` : ''}<span>${i === 6 ? 'Werkstatt des<br>Weihnachtsmanns' : l.place}</span></button>`; }).join('');
   for (const b of $('nodes').children) b.onclick = () => { const i = +b.dataset.i; audio(); if (i > now) { sfx.no(); say('Hier war Onni noch nicht. Tippe auf die goldene Zahl!'); return; } sfx.tap(); intro(i); };
-  sizeMap(cur === 't' ? 0 : Math.min(now, 6)); placeOnni(LEVELS[cur === 't' ? 0 : Math.min(now, 6)].at);
-  if (greet && (now === 0 || cur === 't')) return tour();
+  sizeMap(los ? von : hier); placeOnni(LEVELS[los ? von : hier].at);
+  if (los) { mapFocus = hier; wandern(von, hier, () => { if (now < 99 || cur === 't') $('nodes').children[hier]?.classList.add('now'); sfx.star(); say('Tippe auf die goldene Zahl.'); }); return; }
+  if (greet && hier === 0 && (now === 0 || cur === 't')) return tour();
   if (greet) say(now === 99 ? `Hallo! Onni ist zu Hause. Du kannst jedes Level noch einmal spielen.` : `Hallo! Tippe auf die goldene Zahl.`);
 }
 /* Onnis Reise über alle Stationen */
@@ -166,7 +181,7 @@ let tourOn = false;
 function endTour() { tourId++; tourOn = false; $('tour').hidden = true; }
 function mapTo(at) { const w = $('mapIn').offsetWidth, s = $('mapScroll'); s.scrollLeft = at[0] / 1380 * w - innerWidth / 2; s.scrollTop = at[1] / 1380 * w - innerHeight * .38; }
 function tour() {
-  hush(); endTour(); const id = ++tourId; tourOn = true; $('tour').hidden = false; let i = 0, phase = 'da', t0 = performance.now(); const p0 = LEVELS.map((l) => l.at);
+  gehId++; hush(); endTour(); const id = ++tourId; tourOn = true; $('tour').hidden = false; let i = 0, phase = 'da', t0 = performance.now(); const p0 = LEVELS.map((l) => l.at);
   const zeig = () => { const l = LEVELS[i]; $('tourT').innerHTML = `<b>${i + 1}. ${l.place}</b> ${i === 6 ? '' : l.n + '. '}${WER[i]}`; for (const n of $('nodes').children) n.classList.toggle('hier', +n.dataset.i === i); sfx.star(); say(`Station ${i + 1}, ${l.place}. ${WER[i]}`); };
   mapTo(p0[0]); placeOnni(p0[0]); zeig();
   const tick = (now) => {
@@ -181,7 +196,7 @@ $('mTour').onclick = () => { audio(); tour(); };
 let mapFocus = 0;
 function sizeMap(f = mapFocus) { mapFocus = f; const w = Math.max(innerWidth, innerHeight * 1380 / 970, 860); $('mapIn').style.width = w + 'px'; const s = $('mapScroll'), a = LEVELS[f].at; s.scrollLeft = a[0] / 1380 * w - innerWidth / 2; s.scrollTop = a[1] / 1380 * w - innerHeight * .5; }
 function intro(i) {
-  const l = LEVELS[i]; card(`<canvas class="portrait"></canvas><h2>${l.n}</h2><p>${l.intro}</p><div class="btns"><button data-a="x">Zurück</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Los geht’s!</button></div>`, { x: () => { hush(); closeCard(); }, s: () => say(l.intro, true), go: () => { hush(); startLevel(i); } });
+  const l = LEVELS[i]; card(`<canvas class="portrait"></canvas><h2>${l.n}</h2><p>${l.intro}</p>${UHR.includes(i) && mitUhr(prof()) && prof().lv[i]?.z ? `<p class="best">Bestzeit: ${zeit(prof().lv[i].z)}</p>` : ''}<div class="btns"><button data-a="x">Zurück</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Los geht’s!</button></div>`, { x: () => { hush(); closeCard(); }, s: () => say(l.intro, true), go: () => { hush(); startLevel(i); } });
   portrait($('modal').querySelector('canvas'), l.f, { mood: 0 }); say(l.intro);
 }
 $('mBack').innerHTML = ico.L; $('mBack').onclick = () => { hush(); showTitle(); };
@@ -204,14 +219,15 @@ $('parents').onclick = () => { audio(); if (S.pin == null) setPin(); else pinCar
 function startTest(stufe) { TP = fresh('Test', stufe); cur = 't'; showMap(true); }
 function parentCard() {
   const tg = (on) => (on ? 'An' : 'Aus');
-  card(`<h2>Für Eltern</h2><div class="set">${['a', 'b'].map((k) => { const p = S.ps[k]; return `<h3>Spielstand ${k === 'a' ? 1 : 2}</h3><label for="nm${k}">Name</label><input id="nm${k}" maxlength="14" value="${esc(p.name)}"><span>Fassung<small>Vorschule ist kürzer und spielerischer</small></span><button data-a="stufe" data-k="${k}">${p.stufe === 'klein' ? 'Vorschule' : '2. Klasse'}</button><span>Vorlesen</span><button data-a="voice" data-k="${k}">${tg(p.voice)}</button><span>Onni läuft allein<small>Tippen heißt springen, vor Löchern wartet er</small></span><button data-a="auto" data-k="${k}">${tg(p.auto)}</button><span>Fortschritt löschen</span><button data-a="reset" data-k="${k}">Löschen</button>`; }).join('')}<h3>Testen</h3><span>Vorschule<small>Alle Level offen, nichts wird gespeichert</small></span><button data-a="tk">Testen</button><span>2. Klasse<small>Alle Level offen, nichts wird gespeichert</small></span><button data-a="tg">Testen</button><span>Schlussszene</span><button data-a="te">Ansehen</button><h3>Sicherheit</h3><span>Eltern-PIN</span><button data-a="pin">Ändern</button><h3>Ton</h3><span id="tonInfo">Tontest<small>Drei Töne, dann spricht Onni</small></span><button data-a="tt">Testen</button><span>Vorlesestimme<small>Anhören und auswählen</small></span><button data-a="stimme">Wählen</button><span>Musik</span><button data-a="music">${tg(S.music)}</button><span>Geräusche</span><button data-a="sound">${tg(S.sound)}</button></div>
+  card(`<h2>Für Eltern</h2><div class="set">${['a', 'b'].map((k) => { const p = S.ps[k]; return `<h3>Spielstand ${k === 'a' ? 1 : 2}</h3><label for="nm${k}">Name</label><input id="nm${k}" maxlength="14" value="${esc(p.name)}"><span>Fassung<small>Vorschule ist kürzer und spielerischer</small></span><button data-a="stufe" data-k="${k}">${p.stufe === 'klein' ? 'Vorschule' : '2. Klasse'}</button><span>Vorlesen</span><button data-a="voice" data-k="${k}">${tg(p.voice)}</button><span>Onni läuft allein<small>Tippen heißt springen, vor Löchern wartet er</small></span><button data-a="auto" data-k="${k}">${tg(p.auto)}</button>${p.stufe === 'klein' ? `<span>Mit Herzen spielen<small>Ohne Herzen kosten Fehler nichts</small></span><button data-a="herzen" data-k="${k}">${tg(!!p.herzen)}</button>` : `<span>Wenn alle Herzen weg sind<small>Bei Brummel geht es immer mit der aktuellen Runde weiter</small></span><button data-a="regel" data-k="${k}">${p.regel === 'tor' ? 'Ab letztem Abschnitt' : 'Station von vorn'}</button>`}<span>Zeit messen<small>In den Stationen 1, 4 und 5</small></span><button data-a="uhr" data-k="${k}">${tg(mitUhr(p))}</button><span>Fortschritt löschen</span><button data-a="reset" data-k="${k}">Löschen</button>`; }).join('')}<h3>Testen</h3><span>Vorschule<small>Alle Level offen, nichts wird gespeichert</small></span><button data-a="tk">Testen</button><span>2. Klasse<small>Alle Level offen, nichts wird gespeichert</small></span><button data-a="tg">Testen</button><span>Schlussszene</span><button data-a="te">Ansehen</button><h3>Sicherheit</h3><span>Eltern-PIN</span><button data-a="pin">Ändern</button><h3>Ton</h3><span id="tonInfo">Tontest<small>Drei Töne, dann spricht Onni</small></span><button data-a="tt">Testen</button><span>Vorlesestimme<small>Anhören und auswählen</small></span><button data-a="stimme">Wählen</button><span>Musik</span><button data-a="music">${tg(S.music)}</button><span>Geräusche</span><button data-a="sound">${tg(S.sound)}</button></div>
   <claude-share></claude-share><div class="btns" style="margin-bottom:16px"><button class="red" data-a="x">Fertig</button></div>
   <div class="log"><h3>Was ist neu</h3>${CHANGELOG.map((v) => `<b>Version ${v[0]}, ${v[1]}</b><ul>${v[2].map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}<button data-a="copy">Changelog kopieren</button></div><p class="ver">Onnis Heimweg, Version ${VERSION}</p>`, {
     tt: async () => { audio(); const z = $('tonInfo').querySelector('small'); z.textContent = 'Startet …'; if (!await tonBereit()) { z.textContent = 'Der Ton ist blockiert. Bitte noch einmal tippen oder die Seite neu laden.'; return; } [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + i * .3; o.frequency.value = f; g.gain.setValueAtTime(.25, n); g.gain.exponentialRampToValueAtTime(.001, n + .28); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + .3); }); z.textContent = 'Der Ton läuft. Hörst du nichts, prüfe Lautstärke und verbundene Bluetooth-Geräte.'; setTimeout(() => say(PROBE, true), 1000); },
     stimme: () => { names(); voiceCard(); },
     tk: () => { names(); startTest('klein'); }, tg: () => { names(); startTest('gross'); }, te: () => { names(); TP = fresh('Test', 'klein'); cur = 't'; party(); }, pin: () => { names(); setPin(); },
     x: () => { names(); showTitle(); }, music: () => { S.music = !S.music; re(); }, sound: () => { S.sound = !S.sound; re(); },
-    stufe: (b) => { const p = S.ps[b.dataset.k]; p.stufe = p.stufe === 'klein' ? 'gross' : 'klein'; p.ts = Date.now(); re(); }, voice: (b) => flip(b, 'voice'), auto: (b) => flip(b, 'auto'),
+    stufe: (b) => { const p = S.ps[b.dataset.k]; p.stufe = p.stufe === 'klein' ? 'gross' : 'klein'; p.ts = Date.now(); re(); }, voice: (b) => flip(b, 'voice'), auto: (b) => flip(b, 'auto'), herzen: (b) => flip(b, 'herzen'),
+    regel: (b) => { const p = S.ps[b.dataset.k]; p.regel = p.regel === 'tor' ? 'vorn' : 'tor'; p.ts = Date.now(); re(); }, uhr: (b) => { const p = S.ps[b.dataset.k]; p.uhr = !mitUhr(p); p.ts = Date.now(); re(); },
     reset: (b) => { if (b.dataset.sure) { const p = S.ps[b.dataset.k]; Object.assign(p, { lv: {}, hat: 0, skill: fresh('', p.stufe).skill, gen: p.gen + 1, ts: Date.now() }); re(); } else { b.dataset.sure = 1; b.textContent = 'Wirklich löschen?'; b.classList.add('red'); } },
     copy: (b) => { const t = 'Onnis Heimweg – Changelog\n\n' + CHANGELOG.map((v) => `Version ${v[0]} (${v[1]})\n` + v[2].map((x) => '- ' + x).join('\n')).join('\n\n'); navigator.clipboard.writeText(t).then(() => { b.textContent = 'Kopiert'; }, () => { b.textContent = 'Bitte Text markieren'; }); },
   });
@@ -238,12 +254,21 @@ function ask(q, cb, title) {
   if (q.type === 'futter') { // so viele Bilder geben, wie das Tier möchte
     const sl = el.querySelector('.slots'), ti = el.querySelector('.tiles'); sl.innerHTML = '<canvas class="portrait"></canvas><div class="napf"></div>'; portrait(sl.firstChild, q.tier);
     let n = 0; const napf = sl.lastChild, total = q.n + R.int(2, 3); ti.innerHTML = `<button>${pic(q.was)}</button>`.repeat(total) + '<button class="red fertig">Fertig</button>';
-    const zahl = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf'];
+    const zahl = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn'];
     for (const b of ti.children) b.onclick = () => { if (locked) return; if (b.classList.contains('fertig')) { if (n === q.n) win(); else { fail(b); const m = n < q.n ? `${q.tier} hat noch Hunger!` : `Ups, das sind zu viele. Nimm wieder etwas weg.`; msg.textContent = m; say(m); } return; } const on = b.classList.toggle('used'); n += on ? 1 : -1; napf.innerHTML = pic(q.was).repeat(n); sfx.star(); msg.textContent = n; say(zahl[n]); };
   }
   if (q.type === 'memo') {
     const ti = el.querySelector('.tiles'), names = R.mix([...q.paare, ...q.paare]); let open = null, busy = false, found = 0; ti.style.maxWidth = names.length > 6 ? '330px' : '246px'; ti.innerHTML = names.map(() => `<button aria-label="Verdeckte Karte"><b>?</b></button>`).join('');
     [...ti.children].forEach((b, i) => { b.onclick = () => { if (locked || busy || b === open || b.classList.contains('good')) return; b.innerHTML = pic(names[i]); b.dataset.n = names[i]; sfx.tap(); if (!open) { open = b; return; } const a = open; open = null; if (a.dataset.n === names[i]) { a.classList.add('good'); b.classList.add('good'); sfx.star(); if (++found === q.paare.length) win(); } else { busy = true; setTimeout(() => { a.innerHTML = b.innerHTML = '<b>?</b>'; busy = false; }, 900); } }; });
+  }
+  if (q.type === 'sudoku') { // leeres Feld wählen, dann das passende Bild antippen
+    const sl = el.querySelector('.slots'), ti = el.querySelector('.tiles'), g = q.g.slice(); let da = -1; ti.className = 'tiles wahl'; sl.className = 'slots sudoku n' + q.n;
+    const leicht = () => { let b = null; g.forEach((v, k) => { if (v == null) { const m = moeglich(g, q.n, k).length; if (!b || m < b.m) b = { k, m }; } }); return b?.k ?? -1; };
+    sl.innerHTML = g.map((v) => (v == null ? '<button aria-label="Leeres Feld"><i>?</i></button>' : `<b>${pic(q.bilder[v])}</b>`)).join(''); ti.innerHTML = q.bilder.map((n) => `<button aria-label="${n}">${pic(n)}</button>`).join('');
+    const wahl = (k) => { da = k; [...sl.children].forEach((c, i) => c.classList.toggle('an', i === k)); };
+    [...sl.children].forEach((c, k) => { if (g[k] == null) c.onclick = () => { if (locked || g[k] != null) return; sfx.tap(); wahl(k); }; });
+    [...ti.children].forEach((b, v) => { b.onclick = () => { if (locked || da < 0) return; if (q.sol[da] !== v) { fail(b); if (tries > 1) wahl(leicht()); return; } g[da] = v; const c = sl.children[da]; c.innerHTML = pic(q.bilder[v]); c.classList.add('voll'); c.setAttribute('aria-label', q.bilder[v]); if (g.every((x) => x != null)) { wahl(-1); win(); } else { sfx.star(); wahl(g.findIndex((x) => x == null)); } }; });
+    wahl(g.findIndex((x) => x == null));
   }
   say(spoken);
 }
@@ -252,7 +277,7 @@ function askKind(kind, cb, title) { const p = prof(), sk = p.skill; ask(makeQues
 /* ===== Level bauen ===== */
 const GY = 430;
 function build(i) {
-  const L = LEVELS[i], p = prof(), easy = p.stufe === 'klein', w = { i, L, easy, solids: [], stars: [], gifts: [], foes: [], gates: [], tramps: [], fx: [], t: 0, got: 0, gg: 0, wrong: 0, hearts: easy ? 0 : 3, theme: THEMES[i], ice: L.ice, cam: 0, camY: 0 };
+  const L = LEVELS[i], p = prof(), easy = p.stufe === 'klein', w = { i, L, easy, solids: [], stars: [], gifts: [], foes: [], gates: [], tramps: [], fx: [], t: 0, got: 0, gg: 0, wrong: 0, hearts: mitHerz(p) ? 3 : 0, hz: mitHerz(p), vorn: !easy && p.regel !== 'tor', uhr: UHR.includes(i) && mitUhr(p), zeit: 0, theme: THEMES[i], ice: L.ice, cam: 0, camY: 0 };
   if (L.game) { w.game = L.game; w.kinds = R.mix(['Rechnen', 'Wörter', 'Knobeln']); w.kn = 0; w.p = { x: 0, y: 0 }; const alt = W; W = w; GAMES[L.game].init(w); W = alt; return w; }
   let x = 0, gy = GY; const kinds = R.mix(['Rechnen', 'Wörter', 'Knobeln']); let g = 0;
   const st = (sx, sy) => w.stars.push({ x: sx, y: sy });
@@ -290,7 +315,7 @@ function build(i) {
 }
 const keys = { L: false, R: false, J: false };
 function startLevel(i) {
-  W = build(i); if (W.arena) { W.p.x = W.arena.x + 150; W.p.lane = 1; W.cam = W.arena.x; } go('hud'); ptr.down = ptr.maus = false; ptr.wisch = null; ptr.tipp = false; $('touch').hidden = !!W.game; tasten(); keys.U = keys.D = false; paused = false; last = 0; keys.L = keys.R = keys.J = false; const p = prof(), au = p.auto || LEVELS[i].fly;
+  if (cur === 't') TP.at = i; W = build(i); if (W.arena) { W.p.x = W.arena.x + 150; W.p.lane = 1; W.cam = W.arena.x; } go('hud'); ptr.down = ptr.maus = false; ptr.wisch = null; ptr.tipp = false; $('touch').hidden = !!W.game; tasten(); keys.U = keys.D = false; paused = false; last = 0; keys.L = keys.R = keys.J = false; const p = prof(), au = p.auto || LEVELS[i].fly;
   if (W.game) { hud(); GAMES[W.game].start(W); return; }
   const bahn = !!W.arena; $('touch').classList.toggle('bahn', bahn); $('bJ').hidden = bahn; $('bL').innerHTML = bahn ? ico.U : ico.L; $('bR').innerHTML = bahn ? ico.D : ico.R; $('bL').setAttribute('aria-label', bahn ? 'Nach oben' : 'Nach links'); $('bR').setAttribute('aria-label', bahn ? 'Nach unten' : 'Nach rechts');
   $('bL').hidden = $('bR').hidden = !!au && !bahn; hud();
@@ -302,17 +327,24 @@ const jeNach = (finger, taste) => (laptop ? taste : finger);
 document.addEventListener('pointerdown', (e) => { const l = e.pointerType === 'mouse'; if (l !== laptop) { laptop = l; tasten(); } }, true);
 function tasten() { $('touch').classList.toggle('aus', laptop); }
 let tipT = 0; function tip(t, s = 5) { $('tip').hidden = !t; if (t) { $('tip').textContent = t; tipT = s; say(t); } }
-function hud() { $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; $('hZiel').hidden = !W.ziel; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hHearts').hidden = W.easy; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
+function hud() { $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; $('hZiel').hidden = !W.ziel; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hZeit').hidden = !W.uhr; $('hZeit').textContent = zeit(W.zeit); $('hHearts').hidden = !W.hz; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
 
 /* ===== Ablauf im Level ===== */
 const puff = (x, y, n, col, v = 160) => { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = v * (.3 + Math.random()); W.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, l: .7 + Math.random() * .4, c: col }); } };
 function hurt(dir) {
   const p = W.p; if (p.inv > 0 || W.over) return; p.inv = 1.7; sfx.hit(); puff(p.x, p.y - 30, 8, '#fff'); if (!W.fly && !W.arena) { p.vy = -380; p.kb = dir * 190; p.kbt = .3; p.on = null; }
-  if (!W.easy) { W.hearts--; hud(); if (W.hearts <= 0) { p.bub = { to: W.check, t: 0, fx: p.x, fy: p.y }; W.hearts = 3; tip('Macht nichts! Du hast wieder drei Herzen. Probier es noch einmal!', 4); if (W.arena?.on) { W.arena.n = 0; W.arena.balls = []; W.arena.wurf = null; W.arena.next = 2.5; p.lane = 1; } hud(); } }
+  herzWeg(W, () => { p.bub = { to: W.check, t: 0, fx: p.x, fy: p.y }; if (W.arena?.on) { W.arena.n = 0; W.arena.balls = []; W.arena.wurf = null; W.arena.next = 2.5; p.lane = 1; } });
+}
+// Ein Herz weniger. Ohne Herzen: Station von vorn oder ab dem letzten Abschnitt, je nach Regel. Brummel bleibt immer bei der Runde.
+function herzWeg(w, weiter) {
+  if (!w.hz || w.aus) return; w.hearts--; hud(); if (w.hearts > 0) return;
+  if (w.vorn && !w.arena) { w.aus = 1; paused = true; hush(); const t = 'Alle Herzen sind weg. Macht nichts, die Station beginnt noch einmal von vorn!'; card(`<canvas class="portrait"></canvas><h2>Noch einmal!</h2><p>${t}</p><div class="btns"><button data-a="map">Landkarte</button><button class="red" data-a="go">Los geht’s!</button></div>`, { map: () => { hush(); paused = false; showMap(); }, go: () => { hush(); startLevel(w.i); } }); portrait($('modal').querySelector('canvas'), 'onni', { hat: prof().hat }); say(t); return; }
+  w.hearts = 3; weiter?.(); tip('Macht nichts! Du hast wieder drei Herzen. Probier es noch einmal!', 4); hud();
 }
 function step(dt) {
   const w = W, p = w.p; w.t += dt; if (tipT > 0 && (tipT -= dt) <= 0) $('tip').hidden = true;
   for (const f of w.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; f.l -= dt; } w.fx = w.fx.filter((f) => f.l > 0);
+  if (w.uhr && !w.over && !speaking) { const alt = Math.floor(w.zeit); w.zeit += dt; if (Math.floor(w.zeit) !== alt) $('hZeit').textContent = zeit(w.zeit); }
   if (w.game && !w.over) return GAMES[w.game].step(w, dt);
   if (w.over) { w.over.t += dt; if (!w.fly) { p.vx = 0; p.run = 0; } return; }
   p.inv = Math.max(0, p.inv - dt);
@@ -335,7 +367,7 @@ function step(dt) {
   // waagerecht
   let nx = p.x + p.vx * dt; nx = Math.max(20, nx);
   for (const s of w.solids) if (s.k !== 'p' && p.y > s.y + 5 && p.y - 50 < s.y + s.h) { if (p.x + 14 <= s.x + 1 && nx + 14 > s.x) { nx = s.x - 14; p.vx = Math.min(0, p.vx); } if (p.x - 14 >= s.x + s.w - 1 && nx - 14 < s.x + s.w) { nx = s.x + s.w + 14; p.vx = Math.max(0, p.vx); } }
-  for (const g of w.gates) if (!g.open && nx > g.x - 44) { nx = g.x - 44; p.vx = 0; if (p.on && !g.ask) { g.ask = 1; askKind(g.kind, (first) => { g.open = 1; g.ot = w.t; if (!first) w.wrong++; w.got += 3; hud(); sfx.crack(); puff(g.x, g.y - 60, 26, '#BFEAF7', 260); w.check = { x: g.x - 50, y: g.y }; if (!w.easy && w.hearts < 3) { w.hearts++; hud(); } }); } }
+  for (const g of w.gates) if (!g.open && nx > g.x - 44) { nx = g.x - 44; p.vx = 0; if (p.on && !g.ask) { g.ask = 1; askKind(g.kind, (first) => { g.open = 1; g.ot = w.t; if (!first) w.wrong++; w.got += 3; hud(); sfx.crack(); puff(g.x, g.y - 60, 26, '#BFEAF7', 260); w.check = { x: g.x - 50, y: g.y }; if (w.hz && w.hearts < 3) { w.hearts++; hud(); } }); } }
   if (arena) nx = Math.max(w.arena.x + 24, Math.min(w.arena.bx - 150, nx));
   p.x = nx;
   // senkrecht
@@ -344,28 +376,33 @@ function step(dt) {
   if (on) { ny = on.y; if (p.vy > 500) puff(p.x, ny, 4, '#fff', 70); p.vy = 0; if (on.cr === 0) on.cr = .001; if (on.k === 'g' && p.x > on.x + 34 && p.x < on.x + on.w - 34) w.safe = { x: p.x, y: ny }; }
   p.on = on; p.y = ny;
   for (const r of w.tramps) { r.t += dt; if (p.on && Math.abs(p.x - r.x) < 26 && Math.abs(p.y - r.y) < 4) { p.vy = -1130; p.on = null; p.coy = 0; r.t = 0; sfx.boing(); } }
-  if (p.y > w.solids[0].y + 240) { sfx.fall(); if (!w.easy) { w.hearts--; if (w.hearts <= 0) { w.hearts = 3; w.safe = w.check; tip('Macht nichts! Du hast wieder drei Herzen. Probier es noch einmal!', 4); } hud(); } p.bub = { to: { ...w.safe }, t: 0, fx: p.x, fy: p.y }; return; }
+  if (p.y > w.solids[0].y + 240) { sfx.fall(); herzWeg(w, () => { w.safe = w.check; }); p.bub = { to: { ...w.safe }, t: 0, fx: p.x, fy: p.y }; return; }
   for (const f of w.foes) { if (f.dead) { f.dead += dt; continue; } f.x += f.dir * f.v * dt; if (f.x < f.a0) f.dir = 1; if (f.x > f.a1) f.dir = -1; const dx = p.x - f.x; if (Math.abs(dx) < 31 && p.y > f.y - 38 && p.y < f.y + 12) { if (p.vy > 60 && p.y < f.y - 8) { f.dead = .01; p.vy = -560; sfx.boing(); w.got += 2; hud(); puff(f.x, f.y - 20, 12, '#F9C83C'); } else hurt(Math.sign(dx) || -1); } }
   if (p.x > w.goal && p.on) finish();
 }
 function flyStep(dt) {
   const w = W, p = w.p, g = w.gates.find((g) => !g.open && p.x > g.x - 190); p.run = 0;
   if (p.bub) { p.bub = null; const to = w.check.x; p.x = to; p.y = 240; p.vy = 0; p.inv = 2.5; }
-  if (g) { if (!g.ask) { g.ask = 1; askKind(g.kind, (first) => { g.open = 1; g.ot = w.t; if (!first) w.wrong++; w.got += 3; hud(); sfx.ok(); puff(g.x, 240, 40, '#F9C83C', 300); w.check = { x: g.x - 60 }; if (!w.easy && w.hearts < 3) { w.hearts++; hud(); } }); } return; }
+  if (g) { if (!g.ask) { g.ask = 1; askKind(g.kind, (first) => { g.open = 1; g.ot = w.t; if (!first) w.wrong++; w.got += 3; hud(); sfx.ok(); puff(g.x, 240, 40, '#F9C83C', 300); w.check = { x: g.x - 60 }; if (w.hz && w.hearts < 3) { w.hearts++; hud(); } }); } return; }
   p.x += w.fly.v * dt; p.vy += ((keys.J ? -210 : 190) - p.vy) * Math.min(1, 5 * dt); p.y += p.vy * dt; if (p.y < 60) p.y = 60; if (p.y > 392) p.y = 392;
   if (Math.random() < .5) w.fx.push({ x: p.x - 50, y: p.y, vx: -60, vy: -40, l: .7, c: ['#F9C83C', '#fff'][w.fx.length % 2] });
   for (const f of w.foes) { f.y = f.y0 + Math.sin(w.t * 1.6 + f.x) * f.a; if (Math.hypot(f.x - p.x - 20, f.y - p.y) < 50) hurt(-1); }
   if (p.x > w.goal) finish();
 }
-// Station 7: drei Schneewege übereinander. Brummel rollt den Ball auf einen Weg, hebt ihn hoch und wirft.
-const BAHN = [-62, 2, 66];
-const bahnY = (l) => W.gy + BAHN[l];
-function bahnWechsel(d) { const p = W?.p; if (!W?.arena?.on || W.over || paused || p.bub) return; const l = Math.max(0, Math.min(2, p.lane + d)); if (l !== p.lane) { p.lane = l; sfx.jump(); } }
+// Station 7: drei Schneewege (2. Klasse: vier) übereinander. Brummel rollt den Ball auf einen Weg, hebt ihn hoch und wirft.
+const BAHN3 = [-62, 2, 66], BAHN4 = [-88, -37, 14, 65], MITTE = 2;
+const bahnen = () => (W?.easy ? BAHN3 : BAHN4);
+const bahnY = (l) => W.gy + bahnen()[l];
+// Kann Onni noch auf eine freie Bahn, ohne eine gefährliche zu kreuzen?
+const ausweg = (voll, neu, da) => { const g = new Set([...voll, neu]), n = bahnen().length; return !g.has(da) || (da > 0 && !g.has(da - 1)) || (da < n - 1 && !g.has(da + 1)); };
+// Bahnen, auf denen gleich ein Ball kommt oder noch einer auf Onni zurollt
+const gefahr = (a, ab) => new Set([...(a.wurf && a.wurf.t > a.wurf.roll * ab ? [a.wurf.lane] : []), ...(a.balls || []).filter((b) => b.x > W.p.x - 40).map((b) => b.lane)]);
+function bahnWechsel(d) { const p = W?.p; if (!W?.arena?.on || W.over || paused || p.bub) return; const l = Math.max(0, Math.min(bahnen().length - 1, p.lane + d)); if (l !== p.lane) { p.lane = l; sfx.jump(); } }
 function bossStep(dt) {
   const w = W, a = w.arena, p = w.p;
   p.on = true; p.vx = p.vy = 0; p.face = 1; p.x = a.x + 150;
   const ziel = bahnY(p.lane), weg = ziel - p.y; p.y += Math.sign(weg) * Math.min(Math.abs(weg), 420 * dt); p.run = Math.abs(weg) > 2 ? 1 : 0;
-  if (!a.on) { a.on = true; a.bx = a.x + Math.min(VW - 120, 760); a.round = 0; a.n = 0; a.balls = []; a.wurf = null; a.next = 3.5; w.check = { x: a.x + 150, y: w.gy + BAHN[1] }; w.safe = { ...w.check }; tip(jeNach('Brummel rollt Schneebälle und wirft sie. Tippe nach oben oder unten!', 'Brummel rollt Schneebälle und wirft sie. Weich mit den Pfeiltasten nach oben oder unten aus!'), 5); return; }
+  if (!a.on) { a.on = true; a.bx = a.x + Math.min(VW - 120, 760); a.round = 0; a.n = 0; a.balls = []; a.wurf = null; a.next = 3.5; w.check = { x: a.x + 150, y: bahnY(1) }; w.safe = { ...w.check }; tip(jeNach('Brummel rollt Schneebälle und wirft sie. Tippe nach oben oder unten!', 'Brummel rollt Schneebälle und wirft sie. Weich mit den Pfeiltasten nach oben oder unten aus!'), 5); return; }
   for (const b of a.balls) {
     b.r += dt;
     if (b.flug < 1) { b.flug = Math.min(1, b.flug + dt / .6); const q = b.flug; b.x = b.x0 + (b.x1 - b.x0) * q; b.y = b.y0 + (bahnY(b.lane) - 20 - b.y0) * q - Math.sin(q * Math.PI) * 60; if (q === 1) { puff(b.x, b.y + 18, 6, '#fff', 90); tone(90, 0, .12, .1, 'sine', 50); } }
@@ -373,23 +410,23 @@ function bossStep(dt) {
     if (b.flug > .8 && Math.abs(b.x - p.x) < 32 && Math.abs(b.y - (p.y - 20)) < 34) hurt(-1);
   }
   a.balls = a.balls.filter((b) => b.x > a.x - 60);
-  const need = w.easy ? 3 : 4 + a.round;
+  const need = w.easy ? 3 : 5 + a.round * 2;
   const u = a.wurf;
   if (u) { // rollen, hochheben, werfen
     u.t += dt; const hand = a.bx - 100;
-    if (u.t < u.roll) { const q = u.t / u.roll; u.r = 7 + 15 * q; u.x = hand - Math.sin(q * Math.PI * 3) * 34; u.y = w.gy + (BAHN[u.lane] - BAHN[1]) * Math.min(1, q * 1.5) + BAHN[1] - u.r; u.dreh += dt * 9 * Math.cos(q * Math.PI * 3); }
-    else { const q = Math.min(1, (u.t - u.roll) / .45); u.hoch = q; u.r = 22; u.x = hand + 40 * q; u.y = bahnY(u.lane) - 22 + (w.gy - 190 - bahnY(u.lane) + 22) * q;
-      if (q >= 1) { a.n++; a.throw = w.t; a.balls.push({ x: u.x, y: u.y, x0: u.x, y0: u.y, x1: a.bx - 190, lane: u.lane, flug: 0, r: 0, v: w.easy ? 210 : 270 + a.round * 35 }); tone(140, 0, .2, .1, 'sine', 80); a.wurf = null; a.next = w.easy ? 1.1 : .6 - a.round * .15; } }
+    if (u.t < u.roll) { const q = u.t / u.roll; u.r = 7 + 15 * q; u.x = hand - Math.sin(q * Math.PI * 3) * 34; u.y = w.gy + (bahnen()[u.lane] - MITTE) * Math.min(1, q * 1.5) + MITTE - u.r; u.dreh += dt * 9 * Math.cos(q * Math.PI * 3); }
+    else { const q = Math.min(1, (u.t - u.roll) / (w.easy ? .45 : .32)); u.hoch = q; u.r = 22; u.x = hand + 40 * q; u.y = bahnY(u.lane) - 22 + (w.gy - 190 - bahnY(u.lane) + 22) * q;
+      if (q >= 1) { a.n++; a.throw = w.t; a.balls.push({ x: u.x, y: u.y, x0: u.x, y0: u.y, x1: a.bx - 190, lane: u.lane, flug: 0, r: 0, v: w.easy ? 235 + a.round * 25 : 390 + a.round * 80 }); tone(140, 0, .2, .1, 'sine', 80); a.wurf = null; a.next = w.easy ? .95 - a.round * .1 : .35 - a.round * .12; } }
   }
-  else if (a.n < need) { if ((a.next -= dt) < 0) { const lane = Math.random() < (w.easy ? .55 : .7) ? p.lane : Math.floor(Math.random() * 3); a.wurf = { t: 0, lane, roll: w.easy ? 1.6 : 1.15 - a.round * .15, r: 7, x: a.bx - 100, y: bahnY(1), dreh: 0, hoch: 0 }; } }
-  else if (!a.balls.length && !a.ask && p.on) { a.ask = 1; const T = ['Brummel fragt dich etwas', 'Brummel wird neugierig', 'Brummel muss fast lachen'][a.round]; askKind(['Rechnen', 'Knobeln', 'Wörter'][a.round], (first) => { a.ask = 0; if (!first) w.wrong++; a.round++; a.n = 0; a.wurf = null; a.next = 1.8; w.got += 8; w.gg++; sfx.gift(); if (!w.easy) w.hearts = 3; hud(); puff(a.bx, w.gy - 100, 40, '#FFB37A', 300); if (a.round === 3) finish(); else tip(['', 'Ihm wird schon wärmer!', 'Gleich lacht er!'][a.round], 2.5); }, T); }
+  else if (a.n < need) { if ((a.next -= dt) < 0) { const n = bahnen().length, voll = gefahr(a, 0); let lane = Math.random() < (w.easy ? .55 : .7) ? p.lane : R.int(0, n - 1); if (!ausweg(voll, lane, p.lane)) lane = R.mix([...Array(n).keys()]).find((l) => ausweg(voll, l, p.lane)) ?? lane; a.wurf = { t: 0, lane, roll: w.easy ? 1.4 - a.round * .1 : .8 - a.round * .14, r: 7, x: a.bx - 100, y: bahnY(1), dreh: 0, hoch: 0 }; } }
+  else if (!a.balls.length && !a.ask && p.on) { a.ask = 1; const T = ['Brummel fragt dich etwas', 'Brummel wird neugierig', 'Brummel muss fast lachen'][a.round]; askKind(['Rechnen', 'Knobeln', 'Wörter'][a.round], (first) => { a.ask = 0; if (!first) w.wrong++; a.round++; a.n = 0; a.wurf = null; a.next = 1.8; w.got += 8; w.gg++; sfx.gift(); if (w.hz) w.hearts = 3; hud(); puff(a.bx, w.gy - 100, 40, '#FFB37A', 300); if (a.round === 3) finish(); else tip(['', 'Ihm wird schon wärmer!', 'Gleich lacht er!'][a.round], 2.5); }, T); }
 }
 function finish() {
   const w = W, p = prof(), i = w.i; if (w.over) return; w.over = { t: 0 }; keys.J = false; sfx.win(); w.game ? puff(VW / 2, VH / 3, 60, '#F9C83C', 380) : puff(w.p.x, w.p.y - 60, 50, '#F9C83C', 380); keys.L = keys.R = false;
-  const m = [1, w.gg === 3 ? 1 : 0, w.wrong === 0 ? 1 : 0], old = p.lv[i] || { m: [0, 0, 0], stars: 0 }; p.lv[i] = { m: m.map((v, j) => (v || old.m[j] ? 1 : 0)), stars: Math.max(old.stars, w.got) }; save(true);
-  setTimeout(() => { if (W !== w) return; const l = LEVELS[i];
-    card(`<canvas class="portrait"></canvas><h2>Geschafft!</h2><p>${l.out}</p><div class="slots goldig">${[...GOAL].map((c, k) => `<b class="${k === i ? 'neu' : ''}">${p.lv[k] ? c : ''}</b>`).join('')}</div><div class="meds">${['Angekommen', 'Alle 3 Geschenke', 'Rätsel sofort gelöst'].map((t, j) => `<div class="${m[j] ? '' : 'off'}">${medal(j)}${t}</div>`).join('')}</div><div class="btns"><button data-a="re">Nochmal</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Weiter</button></div>`, { re: () => { hush(); startLevel(i); }, s: () => say(l.out, true), go: () => { hush(); i === 6 ? lastDoor() : showMap(); } });
-    portrait($('modal').querySelector('canvas'), l.f); say(l.out); }, 1700);
+  const m = [1, w.gg === 3 ? 1 : 0, w.wrong === 0 ? 1 : 0], old = p.lv[i] || { m: [0, 0, 0], stars: 0 }; p.lv[i] = { m: m.map((v, j) => (v || old.m[j] ? 1 : 0)), stars: Math.max(old.stars, w.got) }; const rekord = w.uhr && (!old.z || w.zeit < old.z); if (old.z || rekord) p.lv[i].z = rekord ? Math.max(.1, Math.round(w.zeit * 10) / 10) : old.z; save(true);
+  setTimeout(() => { if (W !== w) return; const l = LEVELS[i]; if (rekord) for (const [x, col] of [[.2, '#F9C83C'], [.5, '#E5484D'], [.8, '#7fd6a0']]) puff((w.fly || !w.game ? w.cam : 0) + VW * x, VH * .25, 26, col, 340);
+    card(`<canvas class="portrait"></canvas><h2>Geschafft!</h2><p>${l.out}</p><div class="slots goldig">${[...GOAL].map((c, k) => `<b class="${k === i ? 'neu' : ''}">${p.lv[k] ? c : ''}</b>`).join('')}</div>${w.uhr ? `<p class="best">Deine Zeit: ${zeit(w.zeit)} ${rekord ? '<b>Neue Bestzeit!</b>' : `<span>Bestzeit: ${zeit(old.z)}</span>`}</p>` : ''}<div class="meds">${['Angekommen', 'Alle 3 Geschenke', 'Rätsel sofort gelöst'].map((t, j) => `<div class="${m[j] ? '' : 'off'}">${medal(j)}${t}</div>`).join('')}</div><div class="btns"><button data-a="re">Nochmal</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Weiter</button></div>`, { re: () => { hush(); startLevel(i); }, s: () => say(l.out, true), go: () => { hush(); if (cur === 't') TP.at = Math.min(6, i + 1); i === 6 ? lastDoor() : showMap(false, i); } });
+    portrait($('modal').querySelector('canvas'), l.f); say(rekord ? [l.out, 'Neue Bestzeit!'] : l.out); }, 1700);
 }
 function lastDoor() { const p = prof(); ask({ q: 'Die Tür zur Werkstatt des Weihnachtsmanns öffnet sich mit einem Zauberwort. Lege die goldenen Buchstaben!', type: 'build', word: GOAL, vor: p.stufe === 'klein', hint: 'So nennt man Leute, die zusammenhalten.' }, () => party(), 'Das Zauberwort'); }
 function party() {
@@ -467,11 +504,12 @@ function drawWorld() {
   if (w.goal < 1e8 && vis(w.goal + 90, 220)) { c.save(); c.translate(w.goal + 95, w.fly ? 440 : w.gy); const j = w.over ? Math.abs(Math.sin(w.t * 6)) * 12 : 0; if (w.L.f !== 'Lumi') { c.translate(0, -j); c.scale(-1.15, 1.15); FR[w.L.f](c, w.t); } else { shape(c, 'M0 0V-70', null, 6); c.beginPath(); c.roundRect(-40, -96, 80, 34, 6); c.fillStyle = '#C8302C'; c.fill(); c.strokeStyle = OL; c.lineWidth = 2.6; c.stroke(); c.fillStyle = '#fff'; c.font = '900 20px Nunito,sans-serif'; c.textAlign = 'center'; c.fillText('Ziel', 0, -72); } c.restore(); }
   let vorne = [];
   if (w.arena) { const a = w.arena, bx = a.bx || a.x + Math.min(VW - 120, 760);
-    c.fillStyle = '#e4eefa'; c.fillRect(a.x - 300, w.gy - 96, w.len - a.x + 600, VH);
-    BAHN.forEach((o, l) => { c.fillStyle = l % 2 ? '#d3e2f3' : '#dbe8f7'; c.beginPath(); c.roundRect(a.x - 300, w.gy + o - 24, w.len - a.x + 600, 48, 22); c.fill(); });
+    c.fillStyle = '#e4eefa'; c.fillRect(a.x - 300, w.gy - (w.easy ? 96 : 118), w.len - a.x + 600, VH); const BN = bahnen(), bh = w.easy ? 48 : 45;
+    BN.forEach((o, l) => { c.fillStyle = l % 2 ? '#c7daf0' : '#dbe8f7'; c.beginPath(); c.roundRect(a.x - 300, w.gy + o - bh / 2, w.len - a.x + 600, bh, 22); c.fill(); });
     const u = a.wurf, schnee = (x, y, r, dreh) => { c.save(); c.translate(x, y); c.scale(r / 20, r / 20); foe(c, 'ball', dreh, -1); c.restore(); };
-    if (u && u.t > u.roll * .6) { c.globalAlpha = .35 + .2 * Math.sin(w.t * 12); c.fillStyle = '#F9C83C'; c.beginPath(); c.roundRect(a.x + 90, w.gy + BAHN[u.lane] - 20, bx - a.x - 200, 40, 20); c.fill(); c.globalAlpha = 1; }
-    if (vis(bx, 260)) { c.save(); c.translate(bx, w.gy + BAHN[1]); const m = w.over ? 3 : a.round || 0; if (a.throw && w.t - a.throw < .3) c.translate(-14, 0); if (u?.hoch) c.translate(10 * u.hoch, -8 * u.hoch); if (w.over) c.translate(0, -Math.abs(Math.sin(w.t * 5)) * 14); const bs = VW < 700 ? .8 : 1.1; c.scale(bs, bs); FR.Brummel(c, w.t, m); c.restore(); }
+    if (w.easy) { if (!w.over) for (const l of gefahr(a, .3)) { c.globalAlpha = .75; c.fillStyle = '#F9C83C'; c.beginPath(); c.roundRect(a.x + 60, w.gy + BN[l] - 22, bx - a.x - 170, 44, 21); c.fill(); c.globalAlpha = 1; } }
+    else if (u && u.t > u.roll * .4) { c.globalAlpha = .35 + .2 * Math.sin(w.t * 12); c.fillStyle = '#F9C83C'; c.beginPath(); c.roundRect(a.x + 90, w.gy + BN[u.lane] - 20, bx - a.x - 200, 40, 20); c.fill(); c.globalAlpha = 1; }
+    if (vis(bx, 260)) { c.save(); c.translate(bx, w.gy + MITTE); const m = w.over ? 3 : a.round || 0; if (a.throw && w.t - a.throw < .3) c.translate(-14, 0); if (u?.hoch) c.translate(10 * u.hoch, -8 * u.hoch); if (w.over) c.translate(0, -Math.abs(Math.sin(w.t * 5)) * 14); const bs = VW < 700 ? .8 : 1.1; c.scale(bs, bs); FR.Brummel(c, w.t, m); c.restore(); }
     for (const b of a.balls || []) { if (b.lane > p.lane) vorne.push(() => schnee(b.x, b.y, 22, -b.r)); else schnee(b.x, b.y, 22, -b.r); }
     if (u && !w.over) schnee(u.x, u.y, u.r, u.dreh); }
   for (const f of w.fx) { c.globalAlpha = Math.min(1, f.l * 1.6); dot(c, f.x, f.y, 4.5, f.c); } c.globalAlpha = 1;

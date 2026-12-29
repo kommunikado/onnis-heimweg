@@ -1,14 +1,11 @@
 // Die eigenen Spiele der Stationen: Fische fangen, Labyrinth, Klettern, Eisrutschen.
 // Jedes Spiel hat init (aufbauen), step (ein Zeitschritt) und draw (zeichnen).
-const ZAHL = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf'];
+const ZAHL = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn'];
 const ptr = { x: 0, y: 0, down: false, sx: 0, sy: 0, wisch: null, tipp: false };
 const DIRS = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
-// Herz verlieren. Sind alle weg, geht es am letzten Haltepunkt mit drei neuen weiter.
-function verliere(w, zurueck) {
-  sfx.hit(); if (w.easy) return;
-  if (--w.hearts <= 0) { w.hearts = 3; zurueck?.(); tip('Macht nichts! Du hast wieder drei Herzen. Probier es noch einmal!', 4); } hud();
-}
-const raetsel = (w, weiter) => askKind(w.kinds[w.kn++ % 3], (first) => { if (!first) w.wrong++; w.got += 3; if (!w.easy && w.hearts < 3) w.hearts++; hud(); weiter(); });
+// Herz verlieren. Sind alle weg, entscheidet die Regel aus dem Elternbereich, wie es weitergeht.
+function verliere(w, zurueck) { sfx.hit(); herzWeg(w, zurueck); }
+const raetsel = (w, weiter) => askKind(w.kinds[w.kn++ % 3], (first) => { if (!first) w.wrong++; w.got += 3; if (w.hz && w.hearts < 3) w.hearts++; hud(); weiter(); });
 const nimmStern = (w, x, y) => { w.got++; sfx.star(); puff(x, y, 5, '#F9C83C', 90); hud(); };
 const nimmGeschenk = (w, x, y) => { w.gg++; w.got += 5; sfx.gift(); puff(x, y, 16, '#4DB870'); hud(); };
 function funken(w, c) { for (const f of w.fx) { c.globalAlpha = Math.min(1, Math.max(0, f.l * 1.6)); dot(c, f.x, f.y, 4.5, f.c); } c.globalAlpha = 1; }
@@ -17,7 +14,7 @@ function fisch(c, col, num, t = 0) { c.save(); c.rotate(Math.sin(t * 5) * .16); 
 const GAMES = {
   /* ---------- Nordsee: Fische fangen ---------- */
   fang: {
-    regeln: (easy) => easy ? [['Fang die roten Fische!', 0], ['Fang die gelben Fische!', 1], ['Fang die blauen Fische!', 2]] : [['Fang nur die geraden Zahlen!', 2], ['Fang nur Zahlen aus der Fünferreihe!', 5], ['Fang nur Zahlen aus der Viererreihe!', 4]],
+    regeln: (easy) => easy ? [['Fang die roten Fische!', 0], ['Fang die gelben Fische!', 1], ['Fang die blauen Fische!', 2]] : [['Fang nur die geraden Zahlen!', (n) => n % 2 === 0], ['Fang nur Zahlen, die größer als 50 sind!', (n) => n > 50], ['Fang nur Zahlen mit einer 5!', (n) => String(n).includes('5')]],
     farben: ['#E5484D', '#F6C433', '#4A90E2', '#5CB874'],
     init(w) { w.x = VW / 2; w.welle = 0; w.need = w.easy ? 5 : 8; this.neu(w); },
     neu(w) { w.gut = 0; w.items = []; w.next = 1.6; w.seit = 0; w.geschenk = false; w.regel = this.regeln(w.easy)[w.welle]; w.ziel = `${w.gut}/${w.need}`; hud(); },
@@ -27,7 +24,7 @@ const GAMES = {
       if (r < .16) return w.items.push({ k: 's', x, y: 135 });
       const gut = r < .62 || w.durst > 2; w.durst = gut ? 0 : (w.durst || 0) + 1; const q = w.regel[1];
       if (w.easy) { const f = gut ? q : R.pick([0, 1, 2, 3].filter((k) => k !== q)); w.items.push({ k: 'f', gut, col: this.farben[f], x, y: 135 }); }
-      else { let n; do n = gut ? q * R.int(1, 10) : R.int(3, 49); while (!gut && n % q === 0); w.items.push({ k: 'f', gut, num: n, col: this.farben[R.int(0, 3)], x, y: 135 }); }
+      else { let n; do n = R.int(3, 99); while (q(n) !== gut); w.items.push({ k: 'f', gut, num: n, col: this.farben[R.int(0, 3)], x, y: 135 }); }
     },
     step(w, dt) {
       const k = (keys.R ? 1 : 0) - (keys.L ? 1 : 0), z = ptr.down || (ptr.maus && !k) ? ptr.x : w.x + k * 80; w.vx = (Math.max(50, Math.min(VW - 50, z)) - w.x) * Math.min(1, 11 * dt); w.x += w.vx;
@@ -36,7 +33,7 @@ const GAMES = {
       for (const i of w.items) { i.y += (w.easy ? 105 : 150 + w.welle * 14) * dt; if (i.weg || Math.abs(i.x - w.x) > 56 || i.y < 352 || i.y > 412) continue; i.weg = 1;
         if (i.k === 's') nimmStern(w, i.x, i.y); else if (i.k === 'g') nimmGeschenk(w, i.x, i.y);
         else if (i.gut) { w.gut++; w.got++; sfx.ok(); puff(i.x, i.y, 10, i.col); w.ziel = `${w.gut}/${w.need}`; hud(); if (w.easy) say(ZAHL[w.gut]); if (w.gut >= w.need) return this.fertig(w); }
-        else { sfx.no(); puff(i.x, i.y, 8, '#fff'); if (!w.easy) verliere(w, () => { w.gut = 0; w.items = []; w.next = 2.5; w.ziel = `0/${w.need}`; }); else tip(w.regel[0], 3); if (!w.items.length) return; } }
+        else { sfx.no(); puff(i.x, i.y, 8, '#fff'); if (w.easy) tip(w.regel[0], 3); if (w.hz) verliere(w, () => { w.gut = 0; w.items = []; w.next = 2.5; w.ziel = `0/${w.need}`; }); if (!w.items.length) return; } }
       w.items = w.items.filter((i) => !i.weg && i.y < 560);
     },
     fertig(w) { w.items = []; if (!w.geschenk) { w.geschenk = true; nimmGeschenk(w, w.x, 380); } if (w.welle === 2) return finish(); raetsel(w, () => { w.welle++; this.neu(w); this.start(w); }); },
@@ -105,18 +102,47 @@ const GAMES = {
   climb: {
     V: 830, G: 1700,
     init(w) {
-      w.B = 540; w.H = w.easy ? 2700 : 4400; w.pl = []; w.st = []; w.ge = []; w.ab = [0, -w.H / 3, -w.H * 2 / 3, -w.H].map(Math.round);
+      if (w.easy) return this.initLeicht(w);
+      w.B = 540; w.H = 4400; w.pl = []; w.st = []; w.ge = []; w.ab = [0, -w.H / 3, -w.H * 2 / 3, -w.H].map(Math.round);
       w.ab.forEach((y, i) => w.pl.push({ x: 0, y, w: w.B, k: 'fels', i }));
-      for (let i = 0; i < 3; i++) { let y = w.ab[i] - 150, lx = w.B / 2, n = 0; const step = w.easy ? 92 : 118, pw = w.easy ? 128 : 92; const gn = R.int(3, 5);
-        while (y > w.ab[i + 1] + 70) { let x; do x = R.int(10, w.B - pw - 10); while (Math.abs(x + pw / 2 - lx) > 230); lx = x + pw / 2; const r = Math.random(); const k = !w.easy && r < .2 ? 'bruch' : r < (w.easy ? .2 : .42) ? 'fahr' : r > .9 && n > 1 && y > w.ab[i + 1] + 480 ? 'feder' : 'stein'; w.pl.push({ x, y, w: pw, x0: x, k, ph: Math.random() * 6 }); n++; if (n === gn) w.ge.push({ x: lx, y: y - 62 }); else if (Math.random() < .75) w.st.push({ x: lx, y: y - 52 }); y -= step + R.int(-8, w.easy ? 4 : 14); } }
+      for (let i = 0; i < 3; i++) { let y = w.ab[i] - 150, lx = w.B / 2, n = 0; const step = 118, pw = 92; const gn = R.int(3, 5);
+        while (y > w.ab[i + 1] + 70) { let x; do x = R.int(10, w.B - pw - 10); while (Math.abs(x + pw / 2 - lx) > 230); lx = x + pw / 2; const r = Math.random(); const k = r < .2 ? 'bruch' : r < .42 ? 'fahr' : r > .9 && n > 1 && y > w.ab[i + 1] + 480 ? 'feder' : 'stein'; w.pl.push({ x, y, w: pw, x0: x, k, ph: Math.random() * 6 }); n++; if (n === gn) w.ge.push({ x: lx, y: y - 62 }); else if (Math.random() < .75) w.st.push({ x: lx, y: y - 52 }); y -= step + R.int(-8, 14); } }
       w.ge = w.ge.slice(0, 3); w.pos = { x: w.B / 2, y: 0, vy: -this.V, vx: 0, face: 1 }; w.halt = 0; w.camy = -VH * .8; w.inv = 0; w.ziel = '0 m';
     },
-    start() { tip(jeNach('Zieh mit dem Finger nach links und rechts!', 'Beweg die Maus nach links und rechts!'), 5); },
+    // Vorschule: Onni wartet auf seinem Stein. Das Kind tippt auf einen Stein über ihm, dann springt er dorthin.
+    initLeicht(w) {
+      w.B = 540; w.H = 2100; w.pl = []; w.st = []; w.ge = []; w.ab = [0, -700, -1400, -2100]; const pw = 132;
+      w.ab.forEach((y, i) => w.pl.push({ x: 0, y, w: w.B, k: 'fels', i }));
+      for (let i = 0; i < 3; i++) { const gn = R.int(2, 5); let zwei = R.int(0, 1);
+        for (let r = 1; r <= 6; r++) { const y = w.ab[i] - r * 100, paar = r === gn || (r + zwei) % 2 === 0, fahr = !paar && Math.random() < .5; const xs = paar ? [R.int(20, 110), R.int(290, 388)] : [R.int(fahr ? 60 : 30, fahr ? 348 : 378)];
+          xs.forEach((x) => w.pl.push({ x, y, w: pw, x0: x, k: fahr ? 'fahr' : 'stein', ph: Math.random() * 6 })); const lohn = R.mix(xs);
+          if (r === gn) w.ge.push({ x: lohn[0] + pw / 2, y: y - 40 }); else if (!fahr) w.st.push({ x: lohn[0] + pw / 2, y: y - 40 }); } }
+      w.pos = { x: w.B / 2, y: 0, vx: 0, vy: 0, face: 1, auf: w.pl[0], dx: 0 }; w.halt = 0; w.camy = -VH * .8; w.inv = 0; w.ruhe = 0; w.ziel = '0 m';
+    },
+    nah(w) { const p = w.pos; return w.pl.filter((q) => q.y < p.auf.y - 10 && q.y > p.auf.y - 135); },
+    springe(w, q, tx) { const p = w.pos, x = q.k === 'fels' ? Math.max(60, Math.min(w.B - 60, tx ?? p.x)) : null; p.sprung = { q, t: 0, x0: p.x, y0: p.y, x }; w.ruhe = 0; const zx = x ?? q.x + q.w / 2; if (Math.abs(zx - p.x) > 6) p.face = Math.sign(zx - p.x); sfx.jump(); },
+    schrittLeicht(w, dt) {
+      const p = w.pos, ox = (VW - w.B) / 2; w.ruhe += dt; w.nein = Math.max(0, (w.nein || 0) - dt);
+      for (const q of w.pl) { if (q.k === 'fahr') q.x = q.x0 + Math.sin(w.t * .65 + q.ph) * 48; if (q.d) q.d = Math.max(0, q.d - dt * 5); }
+      const neu = (ptr.down && !w.war) || ptr.tipp, links = keys.L && !w.kL, rechts = keys.R && !w.kR, hoch = keys.U && !w.kU; w.war = ptr.down; w.kL = keys.L; w.kR = keys.R; w.kU = keys.U; ptr.tipp = false;
+      if (p.sprung) { const s = p.sprung; s.t = Math.min(1, s.t + dt / .6); const e = s.t, zx = s.x ?? s.q.x + s.q.w / 2; p.x = s.x0 + (zx - s.x0) * e; p.y = s.y0 + (s.q.y - s.y0) * e - Math.sin(e * Math.PI) * 62; p.vy = e < .5 ? -300 : 200;
+        if (e >= 1) { p.sprung = null; p.auf = s.q; p.y = s.q.y; p.dx = p.x - s.q.x; s.q.d = 1; p.vy = 0; puff(p.x + ox, p.y - w.camy, 4, '#fff', 60);
+          if (s.q.k === 'fels' && s.q.i > w.halt) { w.halt = s.q.i; if (s.q.i === 3) return finish(); raetsel(w, () => { w.ruhe = 0; }); return; } } }
+      else { if (p.auf.k === 'fahr') p.x = p.auf.x + p.dx; const Z = this.nah(w); let z = null, tx = null;
+        if (neu) { const mx = ptr.x - ox, my = ptr.y + w.camy; tx = mx; const ab = (q) => (q.k === 'fels' ? Math.max(0, Math.abs(my - q.y) - 30) : Math.hypot(Math.max(0, q.x - mx, mx - q.x - q.w), Math.max(0, Math.abs(my - q.y + 14) - 30))); z = Z.slice().sort((a, b) => ab(a) - ab(b))[0]; if (z && ab(z) > 46) { z = null; if (w.pl.some((q) => q !== p.auf && ab(q) < 24)) { w.nein = .6; sfx.no(); tip('Das ist zu weit weg. Tippe auf einen Stein, der leuchtet!', 3); } } }
+        else if (links || rechts || hoch) z = Z.slice().sort((a, b) => (rechts ? b.x - a.x : links ? a.x - b.x : Math.abs(a.x + a.w / 2 - p.x) - Math.abs(b.x + b.w / 2 - p.x)))[0];
+        if (z) this.springe(w, z, tx); }
+      for (const s of w.st) if (!s.g && Math.hypot(s.x - p.x, s.y - p.y + 28) < 46) { s.g = 1; nimmStern(w, s.x + ox, s.y - w.camy); }
+      for (const s of w.ge) if (!s.g && Math.hypot(s.x - p.x, s.y - p.y + 28) < 52) { s.g = 1; nimmGeschenk(w, s.x + ox, s.y - w.camy); }
+      w.camy += (p.auf.y - VH * .66 - w.camy) * Math.min(1, 3.5 * dt); const m = Math.max(0, Math.round(-p.auf.y / 45)); if (m > (w.hoch || 0)) { w.hoch = m; w.ziel = m + ' m'; hud(); }
+    },
+    start(w) { tip(w.easy ? jeNach('Tippe auf einen Stein über Onni, dann springt er dorthin!', 'Klick auf einen Stein über Onni, dann springt er dorthin!') : jeNach('Zieh mit dem Finger nach links und rechts!', 'Beweg die Maus nach links und rechts!'), 5); },
     zurueck(w) { const y = w.ab[w.halt]; Object.assign(w.pos, { x: w.B / 2, y: y - 2, vy: -this.V, vx: 0 }); w.camy = y - VH * .75; w.inv = 1.5; },
     step(w, dt) {
+      if (w.easy) return this.schrittLeicht(w, dt);
       const p = w.pos, ox = (VW - w.B) / 2, k = (keys.R ? 1 : 0) - (keys.L ? 1 : 0); w.inv = Math.max(0, w.inv - dt);
       for (const q of w.pl) { if (q.k === 'fahr') q.x = Math.max(0, Math.min(w.B - q.w, q.x0 + Math.sin(w.t * 1.3 + q.ph) * 62)); if (q.weg > 0) q.weg -= dt; if (q.d) q.d = Math.max(0, q.d - dt * 5); }
-      let z = ptr.down || (ptr.maus && !k) ? ptr.x - ox : null; if (z == null && !k && w.easy && p.vy > 0) { const u = w.pl.filter((q) => q.y > p.y + 10 && q.y < p.y + 260 && q.k !== 'fels').sort((a, b) => a.y - b.y)[0]; if (u) z = u.x + u.w / 2; }
+      let z = ptr.down || (ptr.maus && !k) ? ptr.x - ox : null;
       const vx = z != null ? Math.max(-520, Math.min(520, (z - p.x) * 7)) : k * 340; p.vx += (vx - p.vx) * Math.min(1, 12 * dt); p.x = Math.max(16, Math.min(w.B - 16, p.x + p.vx * dt)); if (Math.abs(p.vx) > 30) p.face = Math.sign(p.vx);
       const oy = p.y; p.vy = Math.min(900, p.vy + this.G * dt); p.y += p.vy * dt;
       if (p.vy > 0) for (const q of w.pl) if (!(q.weg > 0) && oy <= q.y + 3 && p.y >= q.y && p.x > q.x - 12 && p.x < q.x + q.w + 12) {
@@ -128,14 +154,14 @@ const GAMES = {
       if (p.y > w.camy + VH + 70) { sfx.fall(); this.zurueck(w); verliere(w, () => this.zurueck(w)); }
     },
     draw(w, c) {
-      const p = w.pos, ox = (VW - w.B) / 2, H = -w.camy; backdrop(3, 40, w.t); c.save(); c.translate(ox, -w.camy);
+      const p = w.pos, ox = (VW - w.B) / 2, H = -w.camy, Z = w.easy && !w.over && !p.sprung ? this.nah(w) : []; backdrop(3, 40, w.t); c.save(); c.translate(ox, -w.camy);
       c.fillStyle = '#36525d'; c.fillRect(-14, w.camy, w.B + 28, VH); c.fillStyle = '#2e4751'; for (let y = Math.floor(w.camy / 90) * 90; y < w.camy + VH + 90; y += 90) { const r = hash(y); c.beginPath(); c.moveTo(r * 360, y); c.lineTo(r * 360 + 90, y - 34); c.lineTo(r * 360 + 160, y + 12); c.lineTo(r * 360 + 60, y + 44); c.fill(); } c.strokeStyle = OL; c.lineWidth = 3; for (const x of [-14, w.B + 14]) { c.beginPath(); c.moveTo(x, w.camy); c.lineTo(x, w.camy + VH); c.stroke(); }
-      for (const q of w.pl) { if (q.y < w.camy - 60 || q.y > w.camy + VH + 60) continue; c.globalAlpha = q.weg > 0 ? .18 : 1; const d = (q.d || 0) * 5;
+      for (const q of w.pl) { if (q.y < w.camy - 60 || q.y > w.camy + VH + 60) continue; c.globalAlpha = q.weg > 0 ? .18 : 1; const d = (q.d || 0) * 5; if (Z.includes(q)) { const wk = w.ruhe > 8 ? Math.sin(w.t * 9) * 5 : 0; c.globalAlpha = .75 + .25 * Math.sin(w.t * 4); c.beginPath(); c.roundRect(q.x - 9, q.y - 8 + wk, q.w + 18, q.k === 'fels' ? 60 : 37, 18); c.fillStyle = '#FFD35A'; c.fill(); c.globalAlpha = 1; }
         if (q.k === 'fels') { c.beginPath(); c.roundRect(-20, q.y, w.B + 40, 44, 10); c.fillStyle = '#6f8790'; c.fill(); c.strokeStyle = OL; c.lineWidth = 3; c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-18, q.y + 1, w.B + 36, 13, 6); c.fill(); if (q.i > 0 && q.i < 3) for (const x of [34, w.B - 34]) { shape(c, `M${x} ${q.y}V${q.y - 50}`, null, 5); dot(c, x, q.y - 60, 24, q.i <= w.halt ? '#FFD35A66' : '#ffffff22'); c.beginPath(); c.roundRect(x - 9, q.y - 72, 18, 24, 4); c.fillStyle = q.i <= w.halt ? '#FFD35A' : '#8894a0'; c.fill(); c.strokeStyle = OL; c.lineWidth = 2.4; c.stroke(); } }
         else { c.beginPath(); c.roundRect(q.x, q.y + d, q.w, 20, 10); c.fillStyle = { stein: '#8fa3ab', fahr: '#6FA8C9', bruch: '#BFEAF7', feder: '#E5484D' }[q.k]; c.fill(); c.strokeStyle = OL; c.lineWidth = 2.6; c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(q.x + 3, q.y + 1.5 + d, q.w - 6, 7, 4); c.fill(); if (q.k === 'bruch') shape(c, `M${q.x + q.w * .4} ${q.y + d + 6}l8 6l-6 7M${q.x + q.w * .7} ${q.y + d + 8}l-7 10`, null, 1.8); if (q.k === 'feder') for (const f of [.25, .5, .75]) dot(c, q.x + q.w * f, q.y + d + 14, 3, '#fff'); } c.globalAlpha = 1; }
       for (const s of w.st) if (!s.g) { c.save(); c.translate(s.x, s.y + Math.sin(w.t * 3 + s.x) * 3); star(c, 13); c.restore(); } for (const s of w.ge) if (!s.g) { c.save(); c.translate(s.x, s.y + Math.sin(w.t * 2.4) * 4); gift(c); c.restore(); }
       c.save(); c.translate(w.B * .74, w.ab[3]); c.scale(-1.2, 1.2); FR.Moki(c, w.t); c.restore();
-      if (!(w.inv > 0 && Math.floor(w.t * 12) % 2)) { c.save(); c.translate(p.x, p.y); c.scale(p.face * 1.05, 1.05); onni(c, { t: w.t, air: !w.over, vy: p.vy, hat: prof().hat, happy: !!w.over }); c.restore(); } c.restore(); funken(w, c); snowfall(w.t, 0);
+      if (!(w.inv > 0 && Math.floor(w.t * 12) % 2)) { c.save(); c.translate(p.x + (w.nein > 0 ? Math.sin(w.nein * 40) * 5 : 0), p.y); c.scale(p.face * 1.05, 1.05); onni(c, { t: w.t, air: w.easy ? !!p.sprung : !w.over, vy: p.vy, hat: prof().hat, happy: !!w.over }); c.restore(); } c.restore(); funken(w, c); snowfall(w.t, 0);
     },
   },
 

@@ -125,11 +125,18 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 .tiles.futter button{width:64px;height:60px;background:var(--paper)}.tiles.futter .pic{width:44px;height:44px}.tiles.futter .fertig{width:auto;padding:0 18px;background:var(--red);font-size:20px}.tiles.futter .used{opacity:.25}
 .napf{display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;width:min(250px,45vw);min-height:90px;background:#DCEBF1;border-radius:20px;padding:8px}.napf .pic{width:38px;height:38px}.slots .portrait{margin:0;width:110px;height:110px}
 .tiles.memo{display:grid;grid-template-columns:repeat(auto-fit,72px);max-width:330px;margin:10px auto;gap:10px}.tiles.memo button{width:72px;height:72px}.tiles.memo .good{background:#7fd6a0}.tiles.memo .pic{width:52px;height:52px}.card:has(.memo) .slots,.card:has(.memo) .fig,.card:has(.futter) .fig{display:none}
+.sudoku{display:grid;gap:4px;width:max-content;margin:8px auto;--z:clamp(40px,min(11vh,14vw),74px)}.sudoku.n3{grid-template-columns:repeat(3,var(--z))}.sudoku.n4{grid-template-columns:repeat(4,var(--z))}
+.sudoku>*{width:var(--z)!important;height:var(--z)!important;min-height:0;padding:0;border:2.5px solid var(--ink)!important;border-radius:10px;background:#fff;box-shadow:none;display:grid;place-items:center;transform:none!important}
+.sudoku.n4>:nth-child(4n+2){margin-right:7px}.sudoku.n4>:nth-child(4n+2){width:var(--z)}.sudoku.n4{grid-template-columns:var(--z) calc(var(--z) + 7px) repeat(2,var(--z))}.sudoku.n4>:nth-child(n+5):nth-child(-n+8){margin-bottom:7px}
+.sudoku .pic{width:76%;height:76%}.sudoku button{background:#EFE6D0}.sudoku button i{font-style:normal;font-size:24px;font-weight:900;opacity:.4}.sudoku button.an{background:#FFE08A;outline:4px solid var(--gold);outline-offset:-1px}.sudoku button.voll{background:#E3F4E6}
+.tiles.wahl button{width:64px;height:60px;background:var(--paper)}.tiles.wahl .pic{width:46px;height:46px}
+@media(max-height:480px) and (orientation:landscape){.card:has(.slots.sudoku){--z:40px}.card:has(.slots.sudoku) .slots{float:left;margin-left:12%}.card:has(.slots.sudoku) .tiles{display:grid;grid-template-columns:64px 64px;width:max-content;margin-left:58%}}.card:has(.slots.sudoku) .fig{display:none}
+.best{margin:4px 0;font-size:17px;font-weight:900}.best b{color:var(--red);margin-left:8px}.best span{margin-left:8px;opacity:.7}
 #msg{min-height:1.5em;margin:8px 0 0;font-size:18px;font-weight:900;color:#2c7a50}
 .portrait{width:clamp(80px,20vh,150px);height:clamp(80px,20vh,150px);margin:0 auto;display:block;position:static}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .meds{display:flex;gap:18px;justify-content:center;margin:8px 0}.meds div{font-size:14px;width:104px;line-height:1.2}.meds svg{width:54px;height:54px;display:block;margin:0 auto 4px}
-@media(max-height:480px){.card .portrait{width:62px;height:62px}.meds svg{width:36px;height:36px}.meds{margin:4px 0}.card .slots b{height:36px;font-size:24px}.card .slots{margin:4px 0}.card h2{font-size:30px;margin:0}.card>p{margin:4px auto 6px}.btns{margin-top:6px}.card>.btns:last-child{position:sticky;bottom:-12px;background:var(--paper);padding:6px 0}}
+@media(max-height:480px){.card .portrait{width:62px;height:62px}.meds svg{width:36px;height:36px}.meds{margin:2px 0}.meds div{font-size:12px;line-height:1.1}.best{margin:0;font-size:15px}.card .slots b{height:36px;font-size:24px}.card .slots{margin:4px 0}.card h2{font-size:30px;margin:0}.card>p{margin:4px auto 6px}.btns{margin-top:6px}.card>.btns:last-child{position:sticky;bottom:-12px;background:var(--paper);padding:6px 0}}
 .off{opacity:.28;filter:grayscale(1)}
 .hats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
 .hats button{padding:6px;font-size:14px;min-height:112px}.hats canvas{position:static;width:76px;height:76px;margin:auto}
@@ -161,16 +168,16 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 </section>
 
 <section id="hud" hidden>
-  <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div></div>
+  <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="pill" id="hZeit" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div></div>
   <div id="tip" hidden></div>
   <div id="touch"><button id="bL" aria-label="Nach links"></button><button id="bR" aria-label="Nach rechts"></button><button id="bJ" aria-label="Springen"></button></div>
 </section>
 
 <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js"></script>
-<script src="figuren.js"></script>
-<script src="spiele.js"></script>
-<script src="spiel.js"></script>
+<script src="raetsel.js?v=2.3.0"></script>
+<script src="figuren.js?v=2.3.0"></script>
+<script src="spiele.js?v=2.3.0"></script>
+<script src="spiel.js?v=2.3.0"></script>
 </body>
 </html>

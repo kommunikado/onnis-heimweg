@@ -1,5 +1,21 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.3.0 (29.12.2026)
+
+- 2. Klasse: keine Malaufgaben mehr, dafür größere Zahlen bei Plus und Minus bis 100, auch als Kettenaufgaben
+- 2. Klasse: 15 verschiedene Textaufgaben, etwa jede dritte Rechenaufgabe ist eine Geschichte
+- 2. Klasse: Bilder-Sudoku mit 4 mal 4 Feldern, es wird im Lauf der Reise schwieriger
+- 2. Klasse: Sind alle Herzen weg, beginnt die Station von vorn. Unter „Für Eltern“ lässt sich „Ab letztem Abschnitt“ wählen. Bei Brummel geht es immer mit der aktuellen Runde weiter
+- 2. Klasse: Brummel wirft schneller und auf vier Bahnen
+- 2. Klasse: In der Nordsee gibt es keine Fünfer- und Viererreihe mehr
+- Zeitmessung mit Bestzeit in den Stationen 1, 4 und 5, je Kind einstellbar
+- Vorschule: Beim Klettern steuert das Kind selbst. Es tippt auf einen Stein, dann springt Onni dorthin
+- Vorschule: acht kleine Geschichten mit Bildern, Bilder-Sudoku mit 3 mal 3 Feldern, Zahlen bis 12
+- Vorschule: Die Warnfarbe der Bahn bleibt, bis der Schneeball vorbei ist. Die Bälle sind etwas schneller
+- Vorschule: Spielen mit Herzen ist unter „Für Eltern“ einschaltbar
+- Onni wandert nach jeder Station auf der Landkarte zum nächsten Feld, auch im Testmodus
+- Alle neuen Sätze sind mit Erzähler und Wichtel aufgenommen
+
 ## Version 2.2.3 (29.12.2026)
 
 - Die goldenen Buchstaben am Ende jeder Station sind jetzt wirklich golden, auch beim Zauberwort am Schluss
