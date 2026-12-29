@@ -1,5 +1,10 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.2.3 (29.12.2026)
+
+- Die goldenen Buchstaben am Ende jeder Station sind jetzt wirklich golden, auch beim Zauberwort am Schluss
+- Der neu gewonnene Buchstabe springt groß ins Bild
+
 ## Version 2.2.2 (29.12.2026)
 
 - Web-Fassung: läuft ohne Claude unter eigener Adresse, der Spielstand bleibt auf dem Gerät

@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.2.2';
+const VERSION = '2.2.3';
 const CHANGELOG = [
+  ['2.2.3', '29.12.2026', ['Die goldenen Buchstaben am Ende jeder Station sind jetzt wirklich golden, auch beim Zauberwort am Schluss', 'Der neu gewonnene Buchstabe springt groß ins Bild']],
   ['2.2.2', '29.12.2026', ['Web-Fassung: läuft ohne Claude unter eigener Adresse, der Spielstand bleibt auf dem Gerät', 'Zwei aufgenommene Stimmen: Erzähler und Wichtel', 'Neutrale Startnamen „Stern“ und „Flocke“, änderbar unter „Für Eltern“', 'Vorgelesene Begrüßung und Dank ohne Namen']],
   ['2.2.1', '29.12.2026', ['iPhone: Die Knöpfe oben auf der Landkarte („Weg zeigen“) ragen nicht mehr aus ihrem Rahmen']],
   ['2.2.0', '29.12.2026', ['Station 7: Onni weicht jetzt nach oben und unten auf drei Schneewegen aus, statt zu laufen und zu springen', 'Brummel rollt seinen Schneeball erst groß, hebt ihn hoch und wirft ihn dann']],
@@ -223,7 +224,7 @@ function parentCard() {
 function ask(q, cb, title) {
   let tries = 0; paused = true; ptr.down = ptr.tipp = false; ptr.wisch = null; keys.L = keys.R = keys.J = false;
   const spoken = [q.say || q.q, ...(q.names || [])];
-  const el = card(`${title ? `<h2>${title}</h2>` : ''}<div class="qhead"><p>${q.q}</p><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button></div><div class="fig">${q.fig || ''}</div>${q.type ? `<div class="slots ${q.teile ? 'breit' : ''}"></div><div class="tiles ${q.type}"></div>` : `<div class="opts">${q.opts.map((o, i) => `<button data-a="o" data-i="${i}" class="${!o.includes('<') && o.length > 8 ? 'long' : ''}" ${q.names ? `aria-label="${q.names[i]}"` : ''}>${o}</button>`).join('')}</div>`}<p id="msg" role="status"></p>`, { s: () => say(spoken, true), o: pick });
+  const el = card(`${title ? `<h2>${title}</h2>` : ''}<div class="qhead"><p>${q.q}</p><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button></div><div class="fig">${q.fig || ''}</div>${q.type ? `<div class="slots ${q.teile ? 'breit' : q.word === GOAL ? 'goldig' : ''}"></div><div class="tiles ${q.type}"></div>` : `<div class="opts">${q.opts.map((o, i) => `<button data-a="o" data-i="${i}" class="${!o.includes('<') && o.length > 8 ? 'long' : ''}" ${q.names ? `aria-label="${q.names[i]}"` : ''}>${o}</button>`).join('')}</div>`}<p id="msg" role="status"></p>`, { s: () => say(spoken, true), o: pick });
   const msg = $('msg'); let locked = false;
   const win = () => { if (locked) return; locked = true; sfx.ok(); const m = R.pick(['Super!', 'Richtig!', 'Klasse!', 'Genau!', 'Toll gemacht!']); msg.textContent = m; say(m); setTimeout(() => { closeCard(); paused = false; last = 0; cb(tries === 0); }, prof().voice ? 1300 : 850); };
   const fail = (b) => { tries++; sfx.no(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); const m = tries > 1 || !q.hint ? `Tipp! ${q.hint}` : 'Fast! Probier es noch einmal.'; msg.textContent = m; say(m); };
@@ -387,7 +388,7 @@ function finish() {
   const w = W, p = prof(), i = w.i; if (w.over) return; w.over = { t: 0 }; keys.J = false; sfx.win(); w.game ? puff(VW / 2, VH / 3, 60, '#F9C83C', 380) : puff(w.p.x, w.p.y - 60, 50, '#F9C83C', 380); keys.L = keys.R = false;
   const m = [1, w.gg === 3 ? 1 : 0, w.wrong === 0 ? 1 : 0], old = p.lv[i] || { m: [0, 0, 0], stars: 0 }; p.lv[i] = { m: m.map((v, j) => (v || old.m[j] ? 1 : 0)), stars: Math.max(old.stars, w.got) }; save(true);
   setTimeout(() => { if (W !== w) return; const l = LEVELS[i];
-    card(`<canvas class="portrait"></canvas><h2>Geschafft!</h2><p>${l.out}</p><div class="slots">${[...GOAL].map((c, k) => `<b class="${k === i ? 'neu' : ''}" style="${k === i ? 'color:var(--red)' : ''}">${p.lv[k] ? c : ''}</b>`).join('')}</div><div class="meds">${['Angekommen', 'Alle 3 Geschenke', 'Rätsel sofort gelöst'].map((t, j) => `<div class="${m[j] ? '' : 'off'}">${medal(j)}${t}</div>`).join('')}</div><div class="btns"><button data-a="re">Nochmal</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Weiter</button></div>`, { re: () => { hush(); startLevel(i); }, s: () => say(l.out, true), go: () => { hush(); i === 6 ? lastDoor() : showMap(); } });
+    card(`<canvas class="portrait"></canvas><h2>Geschafft!</h2><p>${l.out}</p><div class="slots goldig">${[...GOAL].map((c, k) => `<b class="${k === i ? 'neu' : ''}">${p.lv[k] ? c : ''}</b>`).join('')}</div><div class="meds">${['Angekommen', 'Alle 3 Geschenke', 'Rätsel sofort gelöst'].map((t, j) => `<div class="${m[j] ? '' : 'off'}">${medal(j)}${t}</div>`).join('')}</div><div class="btns"><button data-a="re">Nochmal</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Weiter</button></div>`, { re: () => { hush(); startLevel(i); }, s: () => say(l.out, true), go: () => { hush(); i === 6 ? lastDoor() : showMap(); } });
     portrait($('modal').querySelector('canvas'), l.f); say(l.out); }, 1700);
 }
 function lastDoor() { const p = prof(); ask({ q: 'Die Tür zur Werkstatt des Weihnachtsmanns öffnet sich mit einem Zauberwort. Lege die goldenen Buchstaben!', type: 'build', word: GOAL, vor: p.stufe === 'klein', hint: 'So nennt man Leute, die zusammenhalten.' }, () => party(), 'Das Zauberwort'); }
