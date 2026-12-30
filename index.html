@@ -156,6 +156,12 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 .log{text-align:left;font-weight:600;font-size:15px;border-top:2px solid #3b2a1a33;padding-top:10px;-webkit-user-select:text;user-select:text}
 .log h3{margin:0 0 4px;color:var(--red);font-size:18px}.log ul{margin:2px 0 10px;padding-left:20px}
 .ver{font-size:13px;font-weight:600;margin-top:14px!important}
+.foot{flex-wrap:wrap;justify-content:center}#ver{line-height:1.3}
+.card.anleitung{text-align:left;padding-top:0;width:min(760px,100%);height:100%;font-weight:600}.anleitung [hidden]{display:none!important}
+.akopf{position:sticky;top:0;background:var(--paper);z-index:2;padding:clamp(10px,2.5vh,20px) 0 8px;border-bottom:2px solid #3b2a1a33}.akopf h2{display:inline-block;margin:0 12px 0 0;font-size:clamp(28px,5vh,40px)}.card .averz{display:inline-block;margin:0;font-size:15px}
+.asuche{display:flex;gap:10px;margin-top:8px}.asuche input{flex:1;min-width:0;font:inherit;font-size:17px;border:2.5px solid var(--ink);border-radius:14px;padding:8px 14px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}.asuche button{flex:none;min-height:46px;font-size:16px;padding:4px 14px}.card #atreffer{margin:6px 0 0;font-size:15px;color:#2c7a50;font-weight:900}#atreffer:empty{display:none}
+.anav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.anav button{min-height:44px;font-size:15px;padding:4px 14px}
+.atext{-webkit-user-select:text;user-select:text;line-height:1.45}.atext h3{margin:18px 0 4px;color:var(--red);font-size:22px}.atext h4{margin:12px 0 2px;font-size:17px}.atext p{margin:6px 0;font-size:16px;max-width:none}.atext ol,.atext ul{margin:4px 0 10px;padding-left:24px;font-size:16px}.atext li{margin:4px 0}.atext mark{background:#FFE08A;color:inherit;border-radius:3px}.anleitung .ver{text-align:center}.anleitung a{color:var(--red)}
 .urk{border:4px double var(--red);border-radius:16px;padding:12px;margin:10px 0}
 </style>
 </head>
@@ -165,7 +171,7 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 <section id="title" class="screen" hidden>
   <h1>Onnis Heimweg</h1>
   <div class="who" id="who"></div>
-  <div class="foot"><button id="parents">Für Eltern</button><button id="voll" hidden>Vollbild</button><span id="ver"></span></div>
+  <div class="foot"><button id="anl">Anleitung</button><button id="parents">Für Eltern</button><button id="voll" hidden>Vollbild</button><span id="ver"></span></div>
 </section>
 
 <section id="map" class="screen" hidden>
@@ -182,9 +188,10 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 
 <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js?v=2.4.0"></script>
-<script src="figuren.js?v=2.4.0"></script>
-<script src="spiele.js?v=2.4.0"></script>
-<script src="spiel.js?v=2.4.0"></script>
+<script src="raetsel.js?v=2.5.0"></script>
+<script src="figuren.js?v=2.5.0"></script>
+<script src="spiele.js?v=2.5.0"></script>
+<script src="anleitung.js?v=2.5.0"></script>
+<script src="spiel.js?v=2.5.0"></script>
 </body>
 </html>

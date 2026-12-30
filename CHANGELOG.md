@@ -1,5 +1,11 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.5.0 (30.12.2026)
+
+- Anleitung auf der Startseite: Installation, Ersteinrichtung, Spielanleitung und Hilfe, durchsuchbar und mit Changelog
+- Für Eltern: Beim Wechsel der Fassung stellen sich Vorlesen, „Onni läuft allein“ und Zeitmessung passend ein
+- Copyright-Hinweis ergänzt
+
 ## Version 2.4.0 (30.12.2026)
 
 - Bilder-Sudoku: Nur das gesuchte Feld hat ein großes Fragezeichen und einen roten Rahmen, Reihe und Spalte sind hinterlegt
@@ -92,3 +98,5 @@
 - Zwei Fassungen in einem Spiel: spielerisch für die Vorschule (Vorlesen, Füttern, Memory, Onni läuft allein) und anspruchsvoll für die 2. Klasse (Einmaleins, Wörter legen, Zahlen ordnen, Herzen)
 - Schlittenflug in Lappland und Begegnung mit dem Eisriesen Brummel
 - Eigene Spielstände, Medaillen, sechs Mützen, Urkunde am Ende
+
+© 2026 Kommunikado (kommunikado.com)
