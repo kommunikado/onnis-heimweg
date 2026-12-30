@@ -14,11 +14,19 @@ function fisch(c, col, num, t = 0) { c.save(); c.rotate(Math.sin(t * 5) * .16); 
 const GAMES = {
   /* ---------- Nordsee: Fische fangen ---------- */
   fang: {
-    regeln: (easy) => easy ? [['Fang die roten Fische!', 0], ['Fang die gelben Fische!', 1], ['Fang die blauen Fische!', 2]] : [['Fang nur die geraden Zahlen!', (n) => n % 2 === 0], ['Fang nur Zahlen, die größer als 50 sind!', (n) => n > 50], ['Fang nur Zahlen mit einer 5!', (n) => String(n).includes('5')]],
+    // Ansage, Prüfung, kurzer Text fürs Schild, Beispiele
+    regeln: (easy) => easy ? [['Fang die roten Fische!', 0, 'Rote Fische'], ['Fang die gelben Fische!', 1, 'Gelbe Fische'], ['Fang die blauen Fische!', 2, 'Blaue Fische']] : [['Fang nur die geraden Zahlen!', (n) => n % 2 === 0, 'Gerade Zahlen', [4, 18, 72]], ['Fang nur Zahlen, die größer als 50 sind!', (n) => n > 50, 'Größer als 50', [51, 68, 94]], ['Fang nur Zahlen mit einer 5!', (n) => String(n).includes('5'), 'Zahlen mit einer 5', [15, 52, 75]]],
     farben: ['#E5484D', '#F6C433', '#4A90E2', '#5CB874'],
     init(w) { w.x = VW / 2; w.welle = 0; w.need = w.easy ? 5 : 8; this.neu(w); },
     neu(w) { w.gut = 0; w.items = []; w.next = 1.6; w.seit = 0; w.geschenk = false; w.regel = this.regeln(w.easy)[w.welle]; w.ziel = `${w.gut}/${w.need}`; hud(); },
-    start(w) { tip(w.regel[0], 5); },
+    bild(cv, col, num) { cv.width = 270; cv.height = 180; const c = cv.getContext('2d'); c.scale(3, 3); c.translate(41, 32); fisch(c, col, num); },
+    // Die Aufgabe steht erst groß in der Mitte, danach bleibt sie als Schild oben
+    start(w) {
+      const r = w.regel, nur = w.easy; w.schild = ''; hud(); tip(''); paused = true; ptr.down = false;
+      const c = card(`<h2>${r[2]}</h2><div class="fang">${(nur ? [0] : r[3]).map(() => '<canvas></canvas>').join('')}</div><p class="gross">${r[0]}</p><div class="btns"><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="los">Los!</button></div>`, { s: () => say(r[0], true), los: () => { hush(); closeCard(); paused = false; last = 0; ptr.down = ptr.tipp = false; } });
+      c.classList.toggle('klein', nur); [...c.querySelectorAll('canvas')].forEach((cv, i) => this.bild(cv, this.farben[nur ? r[1] : i], nur ? null : r[3][i])); say(r[0]);
+    },
+    schild(w) { const el = $('auftrag'), k = w.welle + '|' + w.easy; if (w.schild !== k) { w.schild = k; el.innerHTML = `${w.easy ? '<canvas></canvas>' : ''}<b>${w.regel[2]}</b><span></span>`; if (w.easy) this.bild(el.firstChild, this.farben[w.regel[1]]); } el.lastChild.textContent = `${w.gut} von ${w.need}`; },
     wurf(w) {
       const x = w.fx0, r = Math.random(); if (!w.geschenk && w.gut >= 2) { w.geschenk = true; return w.items.push({ k: 'g', x, y: 135 }); }
       if (r < .16) return w.items.push({ k: 's', x, y: 135 });
@@ -33,7 +41,7 @@ const GAMES = {
       for (const i of w.items) { i.y += (w.easy ? 105 : 150 + w.welle * 14) * dt; if (i.weg || Math.abs(i.x - w.x) > 56 || i.y < 352 || i.y > 412) continue; i.weg = 1;
         if (i.k === 's') nimmStern(w, i.x, i.y); else if (i.k === 'g') nimmGeschenk(w, i.x, i.y);
         else if (i.gut) { w.gut++; w.got++; sfx.ok(); puff(i.x, i.y, 10, i.col); w.ziel = `${w.gut}/${w.need}`; hud(); if (w.easy) say(ZAHL[w.gut]); if (w.gut >= w.need) return this.fertig(w); }
-        else { sfx.no(); puff(i.x, i.y, 8, '#fff'); if (w.easy) tip(w.regel[0], 3); if (w.hz) verliere(w, () => { w.gut = 0; w.items = []; w.next = 2.5; w.ziel = `0/${w.need}`; }); if (!w.items.length) return; } }
+        else { sfx.no(); puff(i.x, i.y, 8, '#fff'); $('auftrag').classList.remove('shake'); void $('auftrag').offsetWidth; $('auftrag').classList.add('shake'); if (w.easy) say(w.regel[0]); if (w.hz) verliere(w, () => { w.gut = 0; w.items = []; w.next = 2.5; w.ziel = `0/${w.need}`; }); if (!w.items.length) return; } }
       w.items = w.items.filter((i) => !i.weg && i.y < 560);
     },
     fertig(w) { w.items = []; if (!w.geschenk) { w.geschenk = true; nimmGeschenk(w, w.x, 380); } if (w.welle === 2) return finish(); raetsel(w, () => { w.welle++; this.neu(w); this.start(w); }); },

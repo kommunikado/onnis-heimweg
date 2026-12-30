@@ -128,9 +128,16 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 .sudoku{display:grid;gap:4px;width:max-content;margin:8px auto;--z:clamp(40px,min(11vh,14vw),74px)}.sudoku.n3{grid-template-columns:repeat(3,var(--z))}.sudoku.n4{grid-template-columns:repeat(4,var(--z))}
 .sudoku>*{width:var(--z)!important;height:var(--z)!important;min-height:0;padding:0;border:2.5px solid var(--ink)!important;border-radius:10px;background:#fff;box-shadow:none;display:grid;place-items:center;transform:none!important}
 .sudoku.n4>:nth-child(4n+2){margin-right:7px}.sudoku.n4>:nth-child(4n+2){width:var(--z)}.sudoku.n4{grid-template-columns:var(--z) calc(var(--z) + 7px) repeat(2,var(--z))}.sudoku.n4>:nth-child(n+5):nth-child(-n+8){margin-bottom:7px}
-.sudoku .pic{width:76%;height:76%}.sudoku button{background:#EFE6D0}.sudoku button i{font-style:normal;font-size:24px;font-weight:900;opacity:.4}.sudoku button.an{background:#FFE08A;outline:4px solid var(--gold);outline-offset:-1px}.sudoku button.voll{background:#E3F4E6}
+.sudoku .pic{width:76%;height:76%}.sudoku button{background:#EFE6D0;border-style:dashed!important;border-color:#b9ab8c!important}.sudoku .linie{background:#FFF1C4}.sudoku button.voll{background:#E3F4E6;border-style:solid!important;border-color:var(--ink)!important}.sudoku button.voll.linie{background:#EEF3CF}
+.sudoku button.an{background:#fff;border:5px solid var(--red)!important;border-radius:12px;box-shadow:0 0 0 4px #E5484D55;z-index:1;animation:such .7s ease-in-out infinite alternate}.sudoku button.an i{font-size:calc(var(--z)*.66);line-height:1;font-weight:900;color:var(--red)}@keyframes such{to{scale:1.13}}
+.card .frage{margin:8px auto 4px;font-weight:900;color:var(--red)}
+.fuss{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;clear:both}.fuss #msg{margin:0;flex:0 1 auto}.tippb{flex:none;display:flex;align-items:center;gap:6px;font-size:18px;padding:5px 14px;min-height:46px}.tippb svg{width:24px;height:24px}
+.fang{display:flex;gap:14px;justify-content:center;margin:6px 0}.fang canvas,#auftrag canvas{position:static;inset:auto;flex:none;height:auto}.fang canvas{width:min(150px,25vw);max-height:26vh;object-fit:contain}.klein .fang canvas{width:min(270px,56vw);max-height:34vh}.card .gross{font-size:clamp(22px,4.4vh,34px);font-weight:900;margin:6px auto 12px}
+#auftrag{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:var(--paper);border:3.5px solid var(--red);border-radius:20px;padding:6px 20px;display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:clamp(20px,3.4vh,30px);pointer-events:none}#auftrag[hidden]{display:none}#auftrag b{font-weight:900}#auftrag span{font-weight:900;color:var(--red)}#auftrag canvas{width:72px;height:48px}
+@media(max-height:480px){#auftrag{top:9px;left:54%;padding:3px 14px;font-size:18px;gap:9px}#auftrag canvas{width:48px;height:32px}}@media(max-width:480px){#auftrag{top:66px;font-size:20px;padding:4px 14px}}
+#spur{position:absolute;inset:0;pointer-events:none}#spur i{position:absolute;width:13px;height:7px;margin:-3px 0 0 -6px;border-radius:50%;background:var(--ink);opacity:.6}
 .tiles.wahl button{width:64px;height:60px;background:var(--paper)}.tiles.wahl .pic{width:46px;height:46px}
-@media(max-height:480px) and (orientation:landscape){.card:has(.slots.sudoku){--z:40px}.card:has(.slots.sudoku) .slots{float:left;margin-left:12%}.card:has(.slots.sudoku) .tiles{display:grid;grid-template-columns:64px 64px;width:max-content;margin-left:58%}}.card:has(.slots.sudoku) .fig{display:none}
+@media(max-height:480px) and (orientation:landscape){.card:has(.slots.sudoku){--z:40px}.card:has(.slots.sudoku) .slots{float:left;margin-left:12%}.card .frage{font-size:16px}.card:has(.slots.sudoku) .frage{margin:4px 0 0 46%}.card:has(.slots.sudoku) .tiles{display:grid;grid-template-columns:64px 64px;width:max-content;margin-left:58%}}.card:has(.slots.sudoku) .fig{display:none}
 .best{margin:4px 0;font-size:17px;font-weight:900}.best b{color:var(--red);margin-left:8px}.best span{margin-left:8px;opacity:.7}
 #msg{min-height:1.5em;margin:8px 0 0;font-size:18px;font-weight:900;color:#2c7a50}
 .portrait{width:clamp(80px,20vh,150px);height:clamp(80px,20vh,150px);margin:0 auto;display:block;position:static}
@@ -162,22 +169,22 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 </section>
 
 <section id="map" class="screen" hidden>
-  <div id="mapScroll"><div id="mapIn"><img src="karte.svg" alt="Landkarte vom Taunus bis zum Nordpol"><div id="nodes"></div><canvas id="mOnni"></canvas></div><div id="mapEnd"></div></div>
+  <div id="mapScroll"><div id="mapIn"><img src="karte.svg" alt="Landkarte vom Taunus bis zum Nordpol"><div id="spur"></div><div id="nodes"></div><canvas id="mOnni"></canvas></div><div id="mapEnd"></div></div>
   <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><button class="pill" id="mTour">Weg zeigen</button><button class="pill" id="mHats"></button></div>
   <div id="tour" hidden><p id="tourT"></p><button class="red" id="tourX">Überspringen</button></div>
 </section>
 
 <section id="hud" hidden>
   <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="pill" id="hZeit" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div></div>
-  <div id="tip" hidden></div>
+  <div id="auftrag" hidden></div><div id="tip" hidden></div>
   <div id="touch"><button id="bL" aria-label="Nach links"></button><button id="bR" aria-label="Nach rechts"></button><button id="bJ" aria-label="Springen"></button></div>
 </section>
 
 <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js?v=2.3.0"></script>
-<script src="figuren.js?v=2.3.0"></script>
-<script src="spiele.js?v=2.3.0"></script>
-<script src="spiel.js?v=2.3.0"></script>
+<script src="raetsel.js?v=2.4.0"></script>
+<script src="figuren.js?v=2.4.0"></script>
+<script src="spiele.js?v=2.4.0"></script>
+<script src="spiel.js?v=2.4.0"></script>
 </body>
 </html>

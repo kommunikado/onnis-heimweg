@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 const CHANGELOG = [
+  ['2.4.0', '30.12.2026', ['Bilder-Sudoku: Nur das gesuchte Feld hat ein großes Fragezeichen und einen roten Rahmen, Reihe und Spalte sind hinterlegt', 'Nordsee: Die Aufgabe steht am Anfang groß in der Mitte und bleibt danach als Schild oben stehen', 'Tipp-Taste bei allen Rätseln. Jedes Worträtsel der 2. Klasse hat einen eigenen Tipp, beim zweiten Tippen hilft Onni ein Stück weiter', 'Landkarte: Onni wandert jetzt auch dann zur nächsten Station, wenn die Wegvorführung noch lief. Die Karte ist dabei näher dran, und er hinterlässt Fußspuren', 'Landkarte: Sind alle Stationen geschafft, läuft Onni nach einer Wiederholung zur jeweils nächsten Station']],
   ['2.3.0', '29.12.2026', ['2. Klasse: keine Malaufgaben mehr, dafür größere Zahlen bei Plus und Minus bis 100, auch als Kettenaufgaben', '2. Klasse: 15 verschiedene Textaufgaben, etwa jede dritte Rechenaufgabe ist eine Geschichte', '2. Klasse: Bilder-Sudoku mit 4 mal 4 Feldern, es wird im Lauf der Reise schwieriger', '2. Klasse: Sind alle Herzen weg, beginnt die Station von vorn. Unter „Für Eltern“ lässt sich „Ab letztem Abschnitt“ wählen. Bei Brummel geht es immer mit der aktuellen Runde weiter', '2. Klasse: Brummel wirft schneller und auf vier Bahnen', '2. Klasse: In der Nordsee gibt es keine Fünfer- und Viererreihe mehr', 'Zeitmessung mit Bestzeit in den Stationen 1, 4 und 5, je Kind einstellbar', 'Vorschule: Beim Klettern steuert das Kind selbst. Es tippt auf einen Stein, dann springt Onni dorthin', 'Vorschule: acht kleine Geschichten mit Bildern, Bilder-Sudoku mit 3 mal 3 Feldern, Zahlen bis 12', 'Vorschule: Die Warnfarbe der Bahn bleibt, bis der Schneeball vorbei ist. Die Bälle sind etwas schneller', 'Vorschule: Spielen mit Herzen ist unter „Für Eltern“ einschaltbar', 'Onni wandert nach jeder Station auf der Landkarte zum nächsten Feld, auch im Testmodus', 'Alle neuen Sätze sind mit Erzähler und Wichtel aufgenommen']],
   ['2.2.3', '29.12.2026', ['Die goldenen Buchstaben am Ende jeder Station sind jetzt wirklich golden, auch beim Zauberwort am Schluss', 'Der neu gewonnene Buchstabe springt groß ins Bild']],
   ['2.2.2', '29.12.2026', ['Web-Fassung: läuft ohne Claude unter eigener Adresse, der Spielstand bleibt auf dem Gerät', 'Zwei aufgenommene Stimmen: Erzähler und Wichtel', 'Neutrale Startnamen „Stern“ und „Flocke“, änderbar unter „Für Eltern“', 'Vorgelesene Begrüßung und Dank ohne Namen']],
@@ -27,7 +28,7 @@ const LEVELS = [
 const GOAL = 'FREUNDE';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const ico = { star: '<svg viewBox="0 0 24 24"><path fill="#F9C83C" stroke="#3B2A1A" stroke-width="1.8" stroke-linejoin="round" d="M12 2l3 6.7 7 .8-5.200 4.900 1.400 7.100L12 18l-6.200 3.500 1.400-7.100L2 9.500l7-.8z"/></svg>',
+const ico = { tipp: '<svg viewBox="0 0 24 24"><path fill="#FFE08A" stroke="#3B2A1A" stroke-width="2" stroke-linejoin="round" d="M12 2.500a6.500 6.500 0 0 0-4 11.600c.8.700 1 1.400 1 2.400h6c0-1 .2-1.700 1-2.400a6.500 6.500 0 0 0-4-11.600z"/><path stroke="#3B2A1A" stroke-width="2.200" stroke-linecap="round" d="M9.500 19.500h5M10.500 22h3"/></svg>', star: '<svg viewBox="0 0 24 24"><path fill="#F9C83C" stroke="#3B2A1A" stroke-width="1.8" stroke-linejoin="round" d="M12 2l3 6.7 7 .8-5.200 4.900 1.400 7.100L12 18l-6.200 3.500 1.400-7.100L2 9.500l7-.8z"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path fill="#E0566B" stroke="#3B2A1A" stroke-width="1.8" d="M12 21C1 13 3 4 8 4c2 0 4 2 4 4 0-2 2-4 4-4 5 0 7 9-4 17z"/></svg>',
   gift: '<svg viewBox="0 0 24 24"><g stroke="#3B2A1A" stroke-width="1.8" stroke-linejoin="round"><path fill="#4DB870" d="M3 9h18v12H3z"/><path fill="#C8302C" d="M10 9h4v12h-4zM12 9C5 9 6 2 12 9c6-7 7 0 0 0z"/></g></svg>',
   hat: '<svg viewBox="0 0 24 24"><g stroke="#3B2A1A" stroke-width="1.8" stroke-linejoin="round"><path fill="#C8302C" d="M4 18C5 8 9 3 14 3c4 0 6 3 7 6-3-2-4-1-3 9z"/><path fill="#fff" d="M2 17h18v4H2z"/></g></svg>',
@@ -158,17 +159,19 @@ const zeit = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 let gehId = 0;
 // Onni wandert auf der Karte von einer Station zur anderen
 function wandern(von, nach, fertig) {
-  const id = ++gehId, d = Math.sign(nach - von), P = []; for (let k = von; k !== nach + d; k += d) P.push(LEVELS[k].at); const dauer = Math.min(3.2, 1.5 * (P.length - 1)); let t0 = 0;
-  const tick = (ts) => { if (id !== gehId || scr !== 'map' || tourOn) return; t0 ||= ts; const q = Math.min(1, (ts - t0) / 1000 / dauer), e = q * q * (3 - 2 * q) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(e)), f = e - i, a = P[i], b = P[i + 1], at = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; placeOnni(at, q < 1 ? 1 : 0, ts / 1000, b[0] < a[0] ? -1 : 1); mapTo(at); if (q < 1) requestAnimationFrame(tick); else fertig?.(); };
+  const id = ++gehId, d = Math.sign(nach - von), P = []; for (let k = von; k !== nach + d; k += d) P.push(LEVELS[k].at); const dauer = Math.min(5, 2.2 * (P.length - 1)); let t0 = 0, schritt = 0;
+  const tick = (ts) => { if (id !== gehId || scr !== 'map') return; t0 ||= ts + 500; const q = Math.max(0, Math.min(1, (ts - t0) / 1000 / dauer)), e = q * q * (3 - 2 * q) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(e)), f = e - i, a = P[i], b = P[i + 1], at = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; placeOnni(at, q > 0 && q < 1 ? 1 : 0, ts / 1000, b[0] < a[0] ? -1 : 1); mapTo(at);
+    const n = Math.floor(e * 9); if (q > 0 && n > schritt) { schritt = n; const w = Math.atan2(b[1] - a[1], b[0] - a[0]), s = n % 2 ? 4 : -4, f2 = document.createElement('i'); f2.style.cssText = `left:${(at[0] - Math.sin(w) * s) / 13.8}%;top:${(at[1] + Math.cos(w) * s) / 9.7}%;rotate:${w}rad`; $('spur').append(f2); }
+    if (q < 1) requestAnimationFrame(tick); else fertig?.(); };
   requestAnimationFrame(tick);
 }
 function showMap(greet, von) {
-  gehId++;
-  W = null; go('map'); const p = prof(), done = LEVELS.findIndex((_, i) => !p.lv[i]), now = done < 0 || cur === 't' ? 99 : done, hier = cur === 't' ? TP.at || 0 : Math.min(now, 6), los = von != null && von !== hier;
+  gehId++; endTour(); $('spur').innerHTML = '';
+  W = null; go('map'); const p = prof(), done = LEVELS.findIndex((_, i) => !p.lv[i]), now = done < 0 || cur === 't' ? 99 : done, hier = cur === 't' ? TP.at || 0 : done < 0 && von != null ? Math.min(6, von + 1) : Math.min(now, 6), los = von != null && von !== hier;
   $('mName').textContent = p.name; $('mHats').innerHTML = ico.hat + ico.star + starsOf(p);
   $('nodes').innerHTML = LEVELS.map((l, i) => { const r = p.lv[i]; return `<button class="node ${i > now ? 'lock' : i === hier && !los && (now < 99 || cur === 't') ? 'now' : ''}" style="left:${l.at[0] / 13.8}%;top:${l.at[1] / 9.7}%" data-i="${i}" aria-label="Level ${i + 1}: ${l.n}">${i + 1}${r ? `<div class="med">${r.m.map((m) => `<div class="${m ? '' : 'off'}">${ico.star}</div>`).join('')}</div>` : ''}<span>${i === 6 ? 'Werkstatt des<br>Weihnachtsmanns' : l.place}</span></button>`; }).join('');
   for (const b of $('nodes').children) b.onclick = () => { const i = +b.dataset.i; audio(); if (i > now) { sfx.no(); say('Hier war Onni noch nicht. Tippe auf die goldene Zahl!'); return; } sfx.tap(); intro(i); };
-  sizeMap(los ? von : hier); placeOnni(LEVELS[los ? von : hier].at);
+  sizeMap(los ? von : hier, los ? 1.7 : 1); placeOnni(LEVELS[los ? von : hier].at);
   if (los) { mapFocus = hier; wandern(von, hier, () => { if (now < 99 || cur === 't') $('nodes').children[hier]?.classList.add('now'); sfx.star(); say('Tippe auf die goldene Zahl.'); }); return; }
   if (greet && hier === 0 && (now === 0 || cur === 't')) return tour();
   if (greet) say(now === 99 ? `Hallo! Onni ist zu Hause. Du kannst jedes Level noch einmal spielen.` : `Hallo! Tippe auf die goldene Zahl.`);
@@ -178,7 +181,7 @@ const WER = ['Hier wartet Eichhörnchen Pino.', 'Hier fliegt Möwe Fiete.', 'Hie
 let tourId = 0;
 function placeOnni(at, run = 0, t = 1, face = 1) { const el = $('mOnni'); el.style.left = (at[0] / 13.8) + '%'; el.style.top = (at[1] / 9.7) + '%'; el.width = el.height = 200; const c = el.getContext('2d'); c.scale(2, 2); c.translate(50, 94); c.scale(face, 1); onni(c, { t, run, hat: prof().hat, happy: !run && tourOn }); }
 let tourOn = false;
-function endTour() { tourId++; tourOn = false; $('tour').hidden = true; }
+function endTour() { tourId++; tourOn = false; $('tour').hidden = true; for (const n of $('nodes').children) n.classList.remove('hier'); }
 function mapTo(at) { const w = $('mapIn').offsetWidth, s = $('mapScroll'); s.scrollLeft = at[0] / 1380 * w - innerWidth / 2; s.scrollTop = at[1] / 1380 * w - innerHeight * .38; }
 function tour() {
   gehId++; hush(); endTour(); const id = ++tourId; tourOn = true; $('tour').hidden = false; let i = 0, phase = 'da', t0 = performance.now(); const p0 = LEVELS.map((l) => l.at);
@@ -194,8 +197,9 @@ function tour() {
 }
 $('mTour').onclick = () => { audio(); tour(); };
 let mapFocus = 0;
-function sizeMap(f = mapFocus) { mapFocus = f; const w = Math.max(innerWidth, innerHeight * 1380 / 970, 860); $('mapIn').style.width = w + 'px'; const s = $('mapScroll'), a = LEVELS[f].at; s.scrollLeft = a[0] / 1380 * w - innerWidth / 2; s.scrollTop = a[1] / 1380 * w - innerHeight * .5; }
+function sizeMap(f = mapFocus, nah = 1) { mapFocus = f; const w = Math.max(innerWidth, innerHeight * 1380 / 970, 860) * nah; $('mapIn').style.width = w + 'px'; const s = $('mapScroll'), a = LEVELS[f].at; s.scrollLeft = a[0] / 1380 * w - innerWidth / 2; s.scrollTop = a[1] / 1380 * w - innerHeight * .5; }
 function intro(i) {
+  endTour();
   const l = LEVELS[i]; card(`<canvas class="portrait"></canvas><h2>${l.n}</h2><p>${l.intro}</p>${UHR.includes(i) && mitUhr(prof()) && prof().lv[i]?.z ? `<p class="best">Bestzeit: ${zeit(prof().lv[i].z)}</p>` : ''}<div class="btns"><button data-a="x">Zurück</button><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button><button class="red" data-a="go">Los geht’s!</button></div>`, { x: () => { hush(); closeCard(); }, s: () => say(l.intro, true), go: () => { hush(); startLevel(i); } });
   portrait($('modal').querySelector('canvas'), l.f, { mood: 0 }); say(l.intro);
 }
@@ -238,17 +242,21 @@ function parentCard() {
 
 /* ===== Rätselfenster ===== */
 function ask(q, cb, title) {
-  let tries = 0; paused = true; ptr.down = ptr.tipp = false; ptr.wisch = null; keys.L = keys.R = keys.J = false;
+  let tries = 0, tipps = 0; paused = true; ptr.down = ptr.tipp = false; ptr.wisch = null; keys.L = keys.R = keys.J = false;
   const spoken = [q.say || q.q, ...(q.names || [])];
-  const el = card(`${title ? `<h2>${title}</h2>` : ''}<div class="qhead"><p>${q.q}</p><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button></div><div class="fig">${q.fig || ''}</div>${q.type ? `<div class="slots ${q.teile ? 'breit' : q.word === GOAL ? 'goldig' : ''}"></div><div class="tiles ${q.type}"></div>` : `<div class="opts">${q.opts.map((o, i) => `<button data-a="o" data-i="${i}" class="${!o.includes('<') && o.length > 8 ? 'long' : ''}" ${q.names ? `aria-label="${q.names[i]}"` : ''}>${o}</button>`).join('')}</div>`}<p id="msg" role="status"></p>`, { s: () => say(spoken, true), o: pick });
+  const el = card(`${title ? `<h2>${title}</h2>` : ''}<div class="qhead"><p>${q.q}</p><button class="round" data-a="s" aria-label="Vorlesen">${ico.say}</button></div><div class="fig">${q.fig || ''}</div>${q.type ? `<div class="slots ${q.teile ? 'breit' : q.word === GOAL ? 'goldig' : ''}"></div><div class="tiles ${q.type}"></div>` : `<div class="opts">${q.opts.map((o, i) => `<button data-a="o" data-i="${i}" class="${!o.includes('<') && o.length > 8 ? 'long' : ''}" ${q.names ? `aria-label="${q.names[i]}"` : ''}>${o}</button>`).join('')}</div>`}<div class="fuss"><p id="msg" role="status"></p><button class="tippb" data-a="t">${ico.tipp}Tipp</button></div>`, { s: () => say(spoken, true), o: pick, t: () => tippen() });
+  // Erst ein Hinweis, ab dem zweiten Tippen eine Hilfe zum Weiterkommen
+  let hilf = () => { const f = [...el.querySelectorAll('.opts button')].filter((b) => +b.dataset.i !== q.ok && !b.disabled); if (f.length < 2) return ''; const b = R.pick(f); b.disabled = true; b.classList.add('bad'); return 'Eine falsche Antwort ist weg.'; };
+  const tippen = () => { if (locked) return; tipps++; const h = tipps > 1 ? hilf() : ''; if (locked) return; msg.textContent = h || q.hint; say(h || (q.names && q.kind === 'Wörter' ? [q.hint, ...q.names] : q.hint), true); };
   const msg = $('msg'); let locked = false;
-  const win = () => { if (locked) return; locked = true; sfx.ok(); const m = R.pick(['Super!', 'Richtig!', 'Klasse!', 'Genau!', 'Toll gemacht!']); msg.textContent = m; say(m); setTimeout(() => { closeCard(); paused = false; last = 0; cb(tries === 0); }, prof().voice ? 1300 : 850); };
+  const win = () => { if (locked) return; locked = true; sfx.ok(); const m = R.pick(['Super!', 'Richtig!', 'Klasse!', 'Genau!', 'Toll gemacht!']); msg.textContent = m; say(m); setTimeout(() => { closeCard(); paused = false; last = 0; cb(tries === 0, tipps > 0); }, prof().voice ? 1300 : 850); };
   const fail = (b) => { tries++; sfx.no(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); const m = tries > 1 || !q.hint ? `Tipp! ${q.hint}` : 'Fast! Probier es noch einmal.'; msg.textContent = m; say(m); };
   function pick(b) { if (locked) return; if (+b.dataset.i === q.ok) { b.classList.add('good'); win(); } else { b.classList.add('bad'); b.disabled = true; fail(b); } }
   if (q.type === 'build') {
     const sl = el.querySelector('.slots'), ti = el.querySelector('.tiles'); let pos = 0; const w = q.teile || [...q.word];
     let mix = R.mix(w); while (mix.join() === w.join()) mix = R.mix(w);
     sl.innerHTML = w.map((l) => `<b class="${q.vor ? 'vor' : ''}">${q.vor ? l : ''}</b>`).join(''); ti.innerHTML = mix.map((l) => `<button>${l}</button>`).join('');
+    hilf = () => { if (pos >= w.length - 1) return ''; [...ti.children].find((b) => !b.disabled && b.textContent === w[pos]).onclick(); return 'Das nächste habe ich dir hingelegt.'; };
     for (const b of ti.children) b.onclick = () => { if (locked || b.disabled) return; if (b.textContent === w[pos]) { const s = sl.children[pos++]; s.textContent = b.textContent; s.className = ''; b.disabled = true; b.classList.add('used'); sfx.star(); if (pos === w.length) win(); } else fail(b); };
   }
   if (q.type === 'futter') { // so viele Bilder geben, wie das Tier möchte
@@ -259,20 +267,22 @@ function ask(q, cb, title) {
   }
   if (q.type === 'memo') {
     const ti = el.querySelector('.tiles'), names = R.mix([...q.paare, ...q.paare]); let open = null, busy = false, found = 0; ti.style.maxWidth = names.length > 6 ? '330px' : '246px'; ti.innerHTML = names.map(() => `<button aria-label="Verdeckte Karte"><b>?</b></button>`).join('');
+    hilf = () => { if (busy || open) return ''; busy = true; const zu = [...ti.children].filter((b) => !b.classList.contains('good')); zu.forEach((b) => { b.innerHTML = pic(names[[...ti.children].indexOf(b)]); }); setTimeout(() => { zu.forEach((b) => { b.innerHTML = '<b>?</b>'; }); busy = false; }, 1800); return 'Schau schnell, gleich sind sie wieder weg!'; };
     [...ti.children].forEach((b, i) => { b.onclick = () => { if (locked || busy || b === open || b.classList.contains('good')) return; b.innerHTML = pic(names[i]); b.dataset.n = names[i]; sfx.tap(); if (!open) { open = b; return; } const a = open; open = null; if (a.dataset.n === names[i]) { a.classList.add('good'); b.classList.add('good'); sfx.star(); if (++found === q.paare.length) win(); } else { busy = true; setTimeout(() => { a.innerHTML = b.innerHTML = '<b>?</b>'; busy = false; }, 900); } }; });
   }
   if (q.type === 'sudoku') { // leeres Feld wählen, dann das passende Bild antippen
-    const sl = el.querySelector('.slots'), ti = el.querySelector('.tiles'), g = q.g.slice(); let da = -1; ti.className = 'tiles wahl'; sl.className = 'slots sudoku n' + q.n;
+    const sl = el.querySelector('.slots'), ti = el.querySelector('.tiles'), g = q.g.slice(); let da = -1; ti.className = 'tiles wahl'; sl.className = 'slots sudoku n' + q.n; ti.insertAdjacentHTML('beforebegin', '<p class="frage">Welches Bild gehört in das rote Feld?</p>'); spoken.push('Welches Bild gehört in das rote Feld?');
     const leicht = () => { let b = null; g.forEach((v, k) => { if (v == null) { const m = moeglich(g, q.n, k).length; if (!b || m < b.m) b = { k, m }; } }); return b?.k ?? -1; };
-    sl.innerHTML = g.map((v) => (v == null ? '<button aria-label="Leeres Feld"><i>?</i></button>' : `<b>${pic(q.bilder[v])}</b>`)).join(''); ti.innerHTML = q.bilder.map((n) => `<button aria-label="${n}">${pic(n)}</button>`).join('');
-    const wahl = (k) => { da = k; [...sl.children].forEach((c, i) => c.classList.toggle('an', i === k)); };
+    sl.innerHTML = g.map((v) => (v == null ? '<button aria-label="Leeres Feld"></button>' : `<b>${pic(q.bilder[v])}</b>`)).join(''); ti.innerHTML = q.bilder.map((n) => `<button aria-label="${n}">${pic(n)}</button>`).join('');
+    const wahl = (k) => { da = k; const n = q.n; [...sl.children].forEach((c, i) => { c.classList.toggle('an', i === k); c.classList.toggle('linie', k >= 0 && i !== k && (i % n === k % n || Math.floor(i / n) === Math.floor(k / n))); if (g[i] == null) c.innerHTML = i === k ? '<i>?</i>' : ''; }); for (const b of ti.children) { b.disabled = false; b.classList.remove('used'); } };
+    hilf = () => { if (da < 0) return ''; const m = moeglich(g, q.n, da), f = [...ti.children].filter((b, v) => v !== q.sol[da] && !b.disabled); f.sort((a, b) => m.includes([...ti.children].indexOf(a)) - m.includes([...ti.children].indexOf(b))); if (f.length < 2) return ''; f[0].disabled = true; f[0].classList.add('used'); return 'Eine falsche Antwort ist weg.'; };
     [...sl.children].forEach((c, k) => { if (g[k] == null) c.onclick = () => { if (locked || g[k] != null) return; sfx.tap(); wahl(k); }; });
-    [...ti.children].forEach((b, v) => { b.onclick = () => { if (locked || da < 0) return; if (q.sol[da] !== v) { fail(b); if (tries > 1) wahl(leicht()); return; } g[da] = v; const c = sl.children[da]; c.innerHTML = pic(q.bilder[v]); c.classList.add('voll'); c.setAttribute('aria-label', q.bilder[v]); if (g.every((x) => x != null)) { wahl(-1); win(); } else { sfx.star(); wahl(g.findIndex((x) => x == null)); } }; });
+    [...ti.children].forEach((b, v) => { b.onclick = () => { if (locked || da < 0) return; if (q.sol[da] !== v) { fail(b); if (tries > 1) wahl(leicht()); return; } g[da] = v; const c = sl.children[da]; c.innerHTML = pic(q.bilder[v]); msg.textContent = ''; c.classList.add('voll'); c.setAttribute('aria-label', q.bilder[v]); if (g.every((x) => x != null)) { wahl(-1); win(); } else { sfx.star(); wahl(g.findIndex((x) => x == null)); } }; });
     wahl(g.findIndex((x) => x == null));
   }
   say(spoken);
 }
-function askKind(kind, cb, title) { const p = prof(), sk = p.skill; ask(makeQuestion(p.stufe, kind, sk[kind]), (first) => { sk[kind] = Math.max(0, Math.min(4, sk[kind] + (first ? .5 : -.5))); save(true); cb(first); }, title); }
+function askKind(kind, cb, title) { const p = prof(), sk = p.skill; ask(makeQuestion(p.stufe, kind, sk[kind]), (first, hilfe) => { sk[kind] = Math.max(0, Math.min(4, sk[kind] + (first ? (hilfe ? 0 : .5) : -.5))); save(true); cb(first); }, title); }
 
 /* ===== Level bauen ===== */
 const GY = 430;
@@ -327,7 +337,7 @@ const jeNach = (finger, taste) => (laptop ? taste : finger);
 document.addEventListener('pointerdown', (e) => { const l = e.pointerType === 'mouse'; if (l !== laptop) { laptop = l; tasten(); } }, true);
 function tasten() { $('touch').classList.toggle('aus', laptop); }
 let tipT = 0; function tip(t, s = 5) { $('tip').hidden = !t; if (t) { $('tip').textContent = t; tipT = s; say(t); } }
-function hud() { $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; $('hZiel').hidden = !W.ziel; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hZeit').hidden = !W.uhr; $('hZeit').textContent = zeit(W.zeit); $('hHearts').hidden = !W.hz; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
+function hud() { $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; const fang = W.game === 'fang'; $('auftrag').hidden = !fang; if (fang) GAMES.fang.schild(W); $('hZiel').hidden = !W.ziel || fang; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hZeit').hidden = !W.uhr; $('hZeit').textContent = zeit(W.zeit); $('hHearts').hidden = !W.hz; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
 
 /* ===== Ablauf im Level ===== */
 const puff = (x, y, n, col, v = 160) => { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = v * (.3 + Math.random()); W.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, l: .7 + Math.random() * .4, c: col }); } };

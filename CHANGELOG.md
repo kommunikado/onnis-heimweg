@@ -1,5 +1,13 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.4.0 (30.12.2026)
+
+- Bilder-Sudoku: Nur das gesuchte Feld hat ein großes Fragezeichen und einen roten Rahmen, Reihe und Spalte sind hinterlegt
+- Nordsee: Die Aufgabe steht am Anfang groß in der Mitte und bleibt danach als Schild oben stehen
+- Tipp-Taste bei allen Rätseln. Jedes Worträtsel der 2. Klasse hat einen eigenen Tipp, beim zweiten Tippen hilft Onni ein Stück weiter
+- Landkarte: Onni wandert jetzt auch dann zur nächsten Station, wenn die Wegvorführung noch lief. Die Karte ist dabei näher dran, und er hinterlässt Fußspuren
+- Landkarte: Sind alle Stationen geschafft, läuft Onni nach einer Wiederholung zur jeweils nächsten Station
+
 ## Version 2.3.0 (29.12.2026)
 
 - 2. Klasse: keine Malaufgaben mehr, dafür größere Zahlen bei Plus und Minus bis 100, auch als Kettenaufgaben

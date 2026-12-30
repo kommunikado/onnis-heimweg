@@ -58,7 +58,7 @@ const sudoku = (n, leer) => {
   const voll = (k) => { if (k === n * n) return true; for (const b of R.mix(moeglich(g, n, k))) { g[k] = b; if (voll(k + 1)) return true; } g[k] = null; return false; };
   g = Array(n * n).fill(null); voll(0); const sol = g.slice(); let frei = 0;
   for (const k of R.mix([...Array(n * n).keys()])) { if (frei === leer) break; const alt = g[k]; g[k] = null; if (glatt(g, n)) frei++; else g[k] = alt; }
-  return { kind: 'Knobeln', type: 'sudoku', n, bilder, g, sol, q: n === 4 ? 'Fülle die leeren Felder! Jedes Bild kommt in jeder Reihe, jeder Spalte und jedem Block nur einmal vor.' : 'In jeder Reihe und jeder Spalte ist jedes Bild genau einmal. Was fehlt?', hint: n === 4 ? 'Schau auf das leuchtende Feld. Dort passt nur ein Bild.' : 'Schau nur auf die Reihe mit dem Fragezeichen.' };
+  return { kind: 'Knobeln', type: 'sudoku', n, bilder, g, sol, q: n === 4 ? 'Fülle die leeren Felder! Jedes Bild kommt in jeder Reihe, jeder Spalte und jedem Block nur einmal vor.' : 'In jeder Reihe und jeder Spalte ist jedes Bild genau einmal. Was fehlt?', hint: n === 4 ? 'Schau auf das rote Feld. Dort passt nur ein Bild.' : 'Schau nur auf die Reihe mit dem Fragezeichen.' };
 };
 
 /* ---------- Stufe klein ---------- */
@@ -131,6 +131,10 @@ const RIDDLES = [
 ];
 const SPELL = [['Schl_tten', 'i', ['ie', 'ü']], ['Rent_r', 'ie', ['i', 'ih']], ['Schn_', 'ee', ['eh', 'e']], ['Eisb_r', 'ä', ['e', 'ö']], ['B_me', 'äu', ['eu', 'oi']], ['St_fel', 'ie', ['i', 'ü']], ['Hun_', 'd', ['t', 'b']], ['Ber_', 'g', ['k', 'ch']], ['_ogel', 'V', ['F', 'W']], ['F_nster', 'e', ['ä', 'i']], ['M_tze', 'ü', ['i', 'ö']], ['Gesch_nk', 'e', ['ä', 'i']], ['Fr_nd', 'eu', ['äu', 'oi']], ['W_nachten', 'ei', ['ai', 'ie']]];
 const WORDS = [['WICHTEL', 'So nennt man kleine Leute mit Zipfelmütze.'], ['WINTER', 'Diese Jahreszeit ist kalt.'], ['STERN', 'Er funkelt nachts am Himmel.'], ['KERZE', 'Sie leuchtet auf dem Tisch.'], ['STIEFEL', 'Die ziehst du bei Schnee an die Füße.'], ['LATERNE', 'Sie leuchtet im Dunkeln und man kann sie tragen.'], ['RENTIER', 'Es zieht den Schlitten.'], ['SCHNEE', 'Er fällt weiß vom Himmel.'], ['INSEL', 'Land mit Wasser rundherum.'], ['TANNE', 'Ein Baum mit Nadeln.'], ['MÖWE', 'Ein Vogel am Meer.'], ['NORDPOL', 'Da will Onni hin.']];
+// Zu jedem Worträtsel ein eigener Tipp, in derselben Reihenfolge
+['Im Spiel heißt eines davon Lumi.', 'Wenn es warm wird, schmilzt er.', 'Das Wort verrät, wo man sie anzieht.', 'Er ist aus gefrorenem Wasser.', 'Auf der Landkarte leuchtet es grün und lila.', 'Bei Gefahr rollt er sich zu einer Kugel.', 'Sie hat Flügel und ruft laut am Strand.', 'Er ist groß und stark und schwimmt gern im kalten Wasser.', 'Wanderer nehmen ihn mit, damit sie sich nicht verlaufen.', 'Sie ist aus Wachs.', 'Schiffe fahren dort zwischen den Bergen hindurch.', 'Ohne sie kommt kein Brief an.'].forEach((h, i) => { RIDDLES[i][3] = h; });
+['Sprich das Wort laut. Klingt der Laut kurz oder lang?', 'Am Ende des Wortes steckt ein Tier.', 'Denk an See und Tee. Die schreibt man genauso.', 'Denk an den Bären. Das hilft dir.', 'Denk an einen einzelnen Baum. Das hilft dir.', 'Der Laut klingt lang, so wie bei Biene.', 'Sag die Mehrzahl: Hunde. Was hörst du?', 'Sag die Mehrzahl: Berge. Was hörst du?', 'Das Wort fängt so an wie Vater.', 'Der zweite Buchstabe ist der gleiche wie bei Feder.', 'Das Wort reimt sich auf Pfütze.', 'Denk an schenken. Das hilft dir.', 'Das Wort fängt so an wie Freude.', 'Es klingt so wie bei Reise.'].forEach((h, i) => { SPELL[i][3] = h; });
+['Onni ist auch einer.', 'In dieser Zeit ist auch Weihnachten.', 'Im Spiel sammelst du ganz viele davon.', 'Am Adventskranz sind vier davon.', 'Der Nikolaus steckt gern etwas hinein.', 'An Sankt Martin tragen Kinder sie durch die Straßen.', 'Lumi ist eines.', 'Daraus kann man einen Mann mit Möhrennase bauen.', 'Wer dorthin will, nimmt oft ein Schiff.', 'An Weihnachten wird sie geschmückt.', 'Fiete ist eine.', 'Dort steht die Werkstatt des Weihnachtsmanns.'].forEach((h, i) => { WORDS[i][2] = h; });
 // Textaufgaben haben feste Zahlen je Schwierigkeit, damit jeder Satz als Aufnahme vorliegt
 const fest = (seed) => { let x = seed * 7919 + 13; return (a, b) => { x = (x * 48271) % 2147483647; return a + (x % (b - a + 1)); }; };
 const OBEN = [40, 60, 80, 100, 100];
@@ -168,10 +172,10 @@ const gross = {
     text, text, text,
   ],
   Wörter: [
-    () => { const r = draw('rid', RIDDLES); return choice('Wörter', r[0], '', r[1], r[2], { hint: 'Lies den Satz noch einmal ganz langsam.' }); },
-    () => { const r = draw('sp', SPELL); return choice('Wörter', 'Was gehört in die Lücke?', `<div class="big">${r[0].replace('_', '<i class="q">?</i>')}</div>`, r[1], r[2], { sayBad: true, hint: 'Verlängere das Wort oder sprich es deutlich.' }); },
-    () => { const r = draw('wo', WORDS); return { kind: 'Wörter', type: 'build', q: r[1], word: r[0], hint: `Das Wort fängt mit ${r[0][0]} an.` }; },
-    () => { const r = draw('wo', WORDS); return { kind: 'Wörter', type: 'build', q: r[1], word: r[0], hint: `Das Wort fängt mit ${r[0][0]} an.` }; },
+    () => { const r = draw('rid', RIDDLES); return choice('Wörter', r[0], '', r[1], r[2], { hint: r[3] }); },
+    () => { const r = draw('sp', SPELL); return choice('Wörter', 'Was gehört in die Lücke?', `<div class="big">${r[0].replace('_', '<i class="q">?</i>')}</div>`, r[1], r[2], { sayBad: true, hint: r[3] }); },
+    () => { const r = draw('wo', WORDS); return { kind: 'Wörter', type: 'build', q: r[1], word: r[0], hint: r[2] }; },
+    () => { const r = draw('wo', WORDS); return { kind: 'Wörter', type: 'build', q: r[1], word: r[0], hint: r[2] }; },
   ],
   Knobeln: [
     (s) => { const d = R.pick(s > 1 ? [3, 4, 5, -3, -2] : [2, 3, 5]), a = d < 0 ? R.int(18, 30) : R.int(1, 12), q = Array.from({ length: 4 }, (_, i) => a + i * d), r = a + 4 * d; return choice('Knobeln', 'Welche Zahl kommt als Nächstes?', `<div class="seq">${q.map((n) => `<i>${n}</i>`).join('')}<i class="q">?</i></div>`, String(r), near(r, 0, 99, [1, -1, 2]), { hint: 'Wie groß ist der Sprung von Zahl zu Zahl?' }); },
