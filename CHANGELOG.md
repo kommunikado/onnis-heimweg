@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.7.0 (01.01.2027)
+
+- Oben gibt es nur noch eine Ton-Taste: Sie öffnet die Auswahl für Musik und Geräusche, und alles passt in eine Reihe
+
 ## Version 2.6.4 (01.01.2027)
 
 - Die Anzeigen oben werden nicht mehr zusammengequetscht: Zahlen und Bilder bleiben immer im Rahmen

@@ -51,7 +51,7 @@ h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:
 .node span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-size:13px;line-height:1.1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:3px 8px;white-space:nowrap}
 #map .bar{background:var(--paper);border-bottom:3px solid var(--ink);height:68px;padding-block:7px}
 #map .bar>button{flex:none}#mName{display:block;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;line-height:32px}
-@media(max-width:420px){#map .bar{gap:5px;padding-inline:6px}#mBack{width:44px;height:44px}#mName,#mTour,#mHats{font-size:14px;padding:4px 9px}#mHats{gap:4px}#mHats svg{width:17px;height:17px}}
+@media(max-width:480px){#map .bar{gap:5px;padding-inline:6px}#mBack{width:44px;height:44px}#mName,#mTour,#mHats{font-size:14px;padding:4px 9px}#mHats{gap:4px}#mHats svg{width:17px;height:17px}}@media(max-width:360px){#mName{display:none}}
 #mapScroll{top:68px!important;background:#EADBB6}
 #mapEnd{height:0}#map:has(#tour:not([hidden])) #mapEnd{height:170px}
 #mOnni{position:absolute;inset:auto;width:92px;height:92px;transform:translate(-50%,-112%);pointer-events:none}
@@ -81,10 +81,11 @@ h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:
 @media(max-height:480px){#touch.bahn #bL{bottom:82px}}
 #touch button[hidden]{display:none}
 #touch.aus{display:none}
-.ton{display:flex;gap:6px;flex:none}.ton .round{width:46px;height:46px;min-height:0}.ton svg{width:24px;height:24px}.ton .stumm{background:#d9d4c7}
-@media(max-width:760px) and (min-width:601px){#hud .bar{gap:5px;padding:10px 8px}#hud .pill{padding:4px 8px;font-size:15px;min-height:40px;gap:4px}#hud .pill svg{width:18px;height:18px}#hud .ton{gap:4px}#hud .ton .round{width:42px;height:42px}#hZiel span{display:none}}
-@media(max-width:600px){#hud .bar{flex-wrap:wrap;row-gap:8px}#hud .bar::after{content:"";order:2;flex-basis:100%;height:0;margin-top:-8px}#pause{order:0}#hud .ton{order:1;margin-left:auto}#hud .bar>.pill{order:3}#hud .bar>.sp{order:4}#hud .bar>#hHearts{order:5}
-#map .bar{flex-wrap:wrap;align-content:flex-start;height:122px;row-gap:8px}#map .bar::after{content:"";order:2;flex-basis:100%;height:0;margin-top:-8px}#map .bar .ton{order:1}#mTour{order:3;margin-left:auto}#mHats{order:4}#mapScroll{top:122px!important}#auftrag,#tip{top:118px!important}}
+.round.tonT{width:46px;height:46px;min-height:0}.tonT svg{width:24px;height:24px}.tonT.stumm{background:#d9d4c7}
+#tonwahl{position:fixed;inset:0;z-index:6;background:#141a3d59}#tonwahl[hidden]{display:none}#tonwahl .box{position:absolute;display:grid;gap:10px;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:12px;width:230px}#tonwahl .box button{display:flex;align-items:center;gap:10px;justify-content:flex-start;width:100%}#tonwahl .box svg{width:24px;height:24px;flex:none}#tonwahl .box .stumm{background:#d9d4c7}
+@media(max-width:760px){#hud .bar{gap:5px;padding:10px 6px}#hud .bar>.pill{padding:4px 7px;font-size:14px;min-height:40px;gap:3px}#hud .bar>.pill svg{width:16px;height:16px}#hud .round{width:42px;height:42px;min-height:0}#hZiel span{display:none}}
+@media(max-width:420px){#hud .bar{gap:3px;padding-inline:4px}#hud .bar>.pill{padding:3px 5px;font-size:13px;gap:2px;border-width:2px}#hud .bar>.pill svg{width:13px;height:13px}#hud .round{width:38px;height:38px}#hud .round svg{width:20px;height:20px}#hud .sp{margin:0 -2px}}
+@media(max-width:360px){#hud .bar{flex-wrap:wrap}}
 #dpad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:3px}
 #dpad button{padding:0;font-size:26px;touch-action:none;background:#fffdf7e6}#dpad [data-k=U]{grid-area:1/2}#dpad [data-k=L]{grid-area:2/1}#dpad [data-k=R]{grid-area:2/3}#dpad [data-k=D]{grid-area:3/2}
 @media(max-height:480px),(max-width:480px){#dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);right:6px;bottom:6px}#dpad button{font-size:20px;min-height:0;border-radius:12px}}
@@ -183,23 +184,24 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 
 <section id="map" class="screen" hidden>
   <div id="mapScroll"><div id="mapIn"><img src="karte.svg" alt="Landkarte vom Taunus bis zum Nordpol"><div id="spur"></div><div id="nodes"></div><canvas id="mOnni"></canvas></div><div id="mapEnd"></div></div>
-  <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><div class="ton"><button class="round tonM"></button><button class="round tonS"></button></div><button class="pill" id="mTour">Weg zeigen</button><button class="pill" id="mHats"></button></div>
+  <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><button class="pill" id="mTour">Weg zeigen</button><button class="pill" id="mHats"></button><button class="round tonT" aria-label="Ton einstellen" aria-haspopup="dialog"></button></div>
   <div id="tour" hidden><p id="tourT"></p><button class="red" id="tourX">Überspringen</button></div>
 </section>
 
 <section id="hud" hidden>
-  <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="pill" id="hZeit" hidden></div><div class="sp"></div><div class="ton"><button class="round tonM"></button><button class="round tonS"></button></div><div class="pill" id="hHearts"></div></div>
+  <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="pill" id="hZeit" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div><button class="round tonT" aria-label="Ton einstellen" aria-haspopup="dialog"></button></div>
   <div id="auftrag" hidden></div><div id="tip" hidden></div>
   <div id="dpad" hidden><button data-k="U" aria-label="Hoch">▲</button><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="D" aria-label="Runter">▼</button></div>
   <div id="touch"><button id="bL" aria-label="Nach links"></button><button id="bR" aria-label="Nach rechts"></button><button id="bJ" aria-label="Springen"></button></div>
 </section>
 
-<section id="modal" class="screen" hidden></section>
+<div id="tonwahl" hidden><div class="box" role="dialog" aria-label="Ton einstellen"><button class="pill" data-t="music"></button><button class="pill" data-t="sound"></button><button class="pill" data-t="zu">Fertig</button></div></div>
+  <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js?v=2.6.4"></script>
-<script src="figuren.js?v=2.6.4"></script>
-<script src="spiele.js?v=2.6.4"></script>
-<script src="anleitung.js?v=2.6.4"></script>
-<script src="spiel.js?v=2.6.4"></script>
+<script src="raetsel.js?v=2.7.0"></script>
+<script src="figuren.js?v=2.7.0"></script>
+<script src="spiele.js?v=2.7.0"></script>
+<script src="anleitung.js?v=2.7.0"></script>
+<script src="spiel.js?v=2.7.0"></script>
 </body>
 </html>

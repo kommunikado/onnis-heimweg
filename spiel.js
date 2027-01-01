@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.6.4';
+const VERSION = '2.7.0';
 const CHANGELOG = [
+  ['2.7.0', '01.01.2027', ['Oben gibt es nur noch eine Ton-Taste: Sie öffnet die Auswahl für Musik und Geräusche, und alles passt in eine Reihe']],
   ['2.6.4', '01.01.2027', ['Die Anzeigen oben werden nicht mehr zusammengequetscht: Zahlen und Bilder bleiben immer im Rahmen']],
   ['2.6.3', '01.01.2027', ['Die Knöpfe und Anzeigen oben überlappen nicht mehr: Auf schmalen Bildschirmen stehen sie jetzt ordentlich in zwei Reihen']],
   ['2.6.2', '01.01.2027', ['Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln', 'Labyrinth: Die Gans läuft immer dieselbe viereckige Runde, sodass man sie abpassen kann']],
@@ -148,7 +149,7 @@ try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschang
 
 /* ===== Bildschirme ===== */
 let scr = 'title', W = null, paused = false;
-function go(n) { scr = n; for (const s of ['title', 'map', 'hud']) $(s).hidden = s !== n; closeCard(); }
+function go(n) { tonZu(); scr = n; for (const s of ['title', 'map', 'hud']) $(s).hidden = s !== n; closeCard(); }
 function closeCard() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 function card(html, acts = {}) { const m = $('modal'); m.innerHTML = `<div class="card">${html}</div>`; m.hidden = false; for (const b of m.querySelectorAll('[data-a]')) b.onclick = () => { audio(); sfx.tap(); acts[b.dataset.a]?.(b); }; return m.firstChild; }
 function portrait(cv, who, o = {}) { const d = 3; cv.width = cv.height = 150 * d; const c = cv.getContext('2d'); c.scale(d, d); const big = who === 'Brummel'; c.translate(75, 138); const k = who === 'onni' || who === 'Nisse' ? 1.55 : big ? .62 : who === 'Lumi' ? 1.2 : who === 'Bo' ? 1.35 : 1.7; c.scale(k, k); if (who === 'Lumi' || who === 'Bo') c.translate(-9, 0); who === 'onni' ? onni(c, { t: 1, happy: o.happy, hat: o.hat ?? prof().hat }) : FR[who](c, 1, o.mood ?? 3); }
@@ -460,7 +461,20 @@ function party() {
 // Musik und Geräusche: Schalter oben im Spiel und auf der Karte
 const NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="#3B2A1A" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
 const LAUT = '<svg viewBox="0 0 24 24" fill="none" stroke="#3B2A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>';
-function tonKnoepfe() { for (const [klasse, feld, bild, name] of [['tonM', 'music', NOTE, 'Musik'], ['tonS', 'sound', LAUT, 'Geräusche']]) for (const b of document.querySelectorAll('.' + klasse)) { b.innerHTML = bild + (S[feld] ? '' : '<path d="M3 3l18 18" stroke="#C8302C" stroke-width="3"/>') + '</svg>'; b.setAttribute('aria-label', name + (S[feld] ? ' ausschalten' : ' einschalten')); b.setAttribute('aria-pressed', String(S[feld])); b.classList.toggle('stumm', !S[feld]); b.onclick = () => { audio(); S[feld] = !S[feld]; save(); sfx.tap(); tonKnoepfe(); b.blur(); }; } }
+// Eine Ton-Taste oben, sie öffnet die Auswahl für Musik und Geräusche. Im Level ruht das Spiel solange.
+let tonPause = false;
+function tonKnoepfe() {
+  const strich = '<path d="M3 3l18 18" stroke="#C8302C" stroke-width="3"/>', aus = !S.music && !S.sound;
+  for (const b of document.querySelectorAll('.tonT')) { b.innerHTML = LAUT + (aus ? strich : '') + '</svg>'; b.classList.toggle('stumm', aus); b.onclick = () => { audio(); sfx.tap(); b.blur(); tonAuf(b); }; }
+  for (const [feld, bild, name] of [['music', NOTE, 'Musik'], ['sound', LAUT, 'Geräusche']]) { const b = $('tonwahl').querySelector(`[data-t="${feld}"]`); b.innerHTML = `${bild}${S[feld] ? '' : strich}</svg><span>${name} ${S[feld] ? 'an' : 'aus'}</span>`; b.classList.toggle('stumm', !S[feld]); b.setAttribute('aria-pressed', String(!!S[feld])); b.onclick = () => { audio(); S[feld] = !S[feld]; save(); sfx.tap(); tonKnoepfe(); }; }
+}
+function tonAuf(knopf) {
+  const t = $('tonwahl'), r = knopf.getBoundingClientRect(), box = t.querySelector('.box');
+  tonPause = scr === 'hud' && !paused && $('modal').hidden && !!W && !W.over; if (tonPause) { paused = true; keys.L = keys.R = keys.J = false; }
+  t.hidden = false; box.style.top = `${r.bottom + 8}px`; box.style.right = `${Math.max(8, innerWidth - r.right)}px`;
+}
+function tonZu() { if ($('tonwahl').hidden) return; $('tonwahl').hidden = true; if (tonPause) { tonPause = false; paused = false; last = 0; } }
+$('tonwahl').addEventListener('click', (e) => { if (e.target === $('tonwahl') || e.target.closest('[data-t="zu"]')) tonZu(); });
 tonKnoepfe();
 $('pause').innerHTML = ico.pause; $('pause').onclick = () => { if (!$('modal').hidden || W?.over) return; paused = true; card(`<h2>Pause</h2><div class="btns"><button data-a="map">Landkarte</button><button data-a="re">Von vorn</button>${cur === 't' ? '<button data-a="skip">Level überspringen</button>' : ''}<button class="red" data-a="go">Weiter</button></div>`, { skip: () => { closeCard(); paused = false; last = 0; if (W.game) { finish(); return; } if (W.arena) { W.arena.on = true; W.arena.bx ??= W.arena.x + Math.min(VW - 120, 760); W.p.x = W.arena.x + 150; W.p.y = W.gy; } else if (W.goal) { W.p.x = W.goal; if (!W.fly) W.p.y = W.gy; } finish(); }, map: () => { paused = false; showMap(); }, re: () => startLevel(W.i), go: () => { closeCard(); paused = false; last = 0; } }); };
 
@@ -477,6 +491,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault()); document.ad
 const KM = { ArrowLeft: 'L', a: 'L', ArrowRight: 'R', d: 'R', ' ': 'J', ArrowUp: 'J', w: 'J', ArrowDown: 'D', s: 'D' };
 // Tasten in Fenstern: 1 bis 9 wählt eine Antwort, Eingabe drückt den roten Knopf, Esc ist Pause
 addEventListener('keydown', (e) => {
+  if (!$('tonwahl').hidden) { if (e.key === 'Escape') { e.preventDefault(); tonZu(); } return; }
   if (e.target.matches?.('input')) return; if (!laptop) { laptop = true; tasten(); } const M = $('modal');
   if (e.key === 'Escape') { e.preventDefault(); if (scr === 'hud') M.hidden ? $('pause').click() : M.querySelector('h2')?.textContent === 'Pause' && M.querySelector('.red')?.click(); return; }
   if (e.repeat) return;
