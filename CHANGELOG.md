@@ -1,5 +1,10 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.9.0 (01.01.2027)
+
+- Anleitung überarbeitet: Einstellungen als eigenes Kapitel, Installation für iOS und Android
+- Für Eltern: Speichern-Taste oben und unten, der Changelog steht jetzt nur noch in der Anleitung
+
 ## Version 2.8.0 (01.01.2027)
 
 - Mützen: neue Sternschwellen (Blau 50, Tanne 100, Pink 150, Regenbogen 250, Gold 400), die lila Mütze ist jetzt pink
