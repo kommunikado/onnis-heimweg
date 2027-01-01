@@ -64,15 +64,20 @@ const GAMES = {
       const g = Array.from({ length: m }, () => Array(n).fill(1)), st = [[1, 1]]; g[1][1] = 0;
       while (st.length) { const [x, y] = st.at(-1), o = Object.values(DIRS).map(([a, b]) => [x + a * 2, y + b * 2, x + a, y + b]).filter(([a, b]) => a > 0 && b > 0 && a < n - 1 && b < m - 1 && g[b][a]); if (!o.length) { st.pop(); continue; } const q = R.pick(o); g[q[1]][q[0]] = g[q[3]][q[2]] = 0; st.push([q[0], q[1]]); }
       for (let k = 0; k < (w.easy ? 9 : 10); k++) { const x = R.int(1, n - 2), y = R.int(1, m - 2); if ((x + y) % 2) g[y][x] = 0; }
+      let runde = null;
+      if (!w.easy) {
+        const orte = []; for (let x = 1; x + 4 <= n - 2; x += 2) for (let y = 1; y + 2 <= m - 2; y += 2) if ((x >= 5 || y >= 5) && !(x + 4 === n - 2 && y + 2 === m - 2)) orte.push([x, y]);
+        const [x0, y0] = R.pick(orte); runde = [];
+        for (let x = x0; x < x0 + 4; x++) runde.push([x, y0]); for (let y = y0; y < y0 + 2; y++) runde.push([x0 + 4, y]);
+        for (let x = x0 + 4; x > x0; x--) runde.push([x, y0 + 2]); for (let y = y0 + 2; y > y0; y--) runde.push([x0, y]);
+        for (const [x, y] of runde) g[y][x] = 0;
+      }
       w.g = g; w.pos = { x: 1, y: 1, fx: 1, fy: 1, q: 1 }; w.goal2 = { x: n - 2, y: m - 2 };
       const D = this.dist(w, 1, 1), frei = R.mix(Object.keys(D).map((k) => k.split(',').map(Number)).filter(([x, y]) => D[x + ',' + y] > 2 && !(x === n - 2 && y === m - 2)));
       const weit = []; for (const f of frei) if (weit.length < 6 && weit.every((q) => Math.abs(q[0] - f[0]) + Math.abs(q[1] - f[1]) > (w.easy ? 1 : 2))) weit.push(f); for (const f of frei) if (weit.length < 6 && !weit.includes(f)) weit.push(f);
       w.it = weit.map(([x, y], i) => ({ x, y, k: i < 3 ? 'z' : 'g', i })); for (const [x, y] of frei) if (!weit.some((q) => q[0] === x && q[1] === y) && Math.random() < .5) w.it.push({ x, y, k: 's' });
       w.zu = 0; w.ziel = '0/3'; w.inv = 0; w.tgt = null; w.gans = [];
-      if (!w.easy) {
-        const s = frei.find(([x, y]) => D[x + ',' + y] > 7) || frei[0];
-        w.gans = [{ x: s[0], y: s[1], fx: s[0], fy: s[1], ax: s[0], ay: s[1], q: 1, d: [0, 0], face: 1, halt: 0, schritt: 0 }];
-      }
+      if (runde) w.gans = [{ runde, i: 0, q: 0, ax: runde[0][0], ay: runde[0][1], face: 1, halt: 0, schritt: 0 }];
     },
     start() { tip(jeNach('Tippe auf den Weg oder nimm die Pfeile!', 'Lauf mit den Pfeiltasten durch das Dorf!'), 5); },
     dist(w, x, y) { const D = { [x + ',' + y]: 0 }, Q = [[x, y]]; for (const [a, b] of Q) for (const [i, j] of Object.values(DIRS)) { const u = a + i, v = b + j; if (!w.g[v]?.[u] && w.g[v] && u >= 0 && u < w.n && !((u + ',' + v) in D)) { D[u + ',' + v] = D[a + ',' + b] + 1; Q.push([u, v]); } } return D; },
@@ -93,16 +98,12 @@ const GAMES = {
       const ax = p.fx + (p.x - p.fx) * p.q, ay = p.fy + (p.y - p.fy) * p.q; w.ax = ax; w.ay = ay; const px = M.ox + (ax + .5) * M.T, py = M.oy + (ay + .5) * M.T;
       for (const i of w.it) if (!i.weg && Math.hypot(i.x - ax, i.y - ay) < .45) { i.weg = 1; if (i.k === 's') nimmStern(w, px, py); else if (i.k === 'g') nimmGeschenk(w, px, py); else { w.zu++; w.ziel = w.zu + '/3'; sfx.gift(); puff(px, py, 14, '#fff'); hud(); if (w.easy && w.zu === 2) say(this.zutat[i.i] + '!'); else raetsel(w, () => { if (w.zu === 3) tip('Alles da! Lauf schnell zu Nisse!', 4); }); return; } }
       for (const o of w.gans) {
-        // geradeaus, an Kreuzungen manchmal abbiegen, umdrehen nur in der Sackgasse
+        // immer dieselbe Runde im gleichen Drehsinn
         if (o.halt > 0) o.halt -= dt;
         else {
           o.q += 1.3 * dt; o.schritt += dt;
-          if (o.q >= 1) {
-            o.q = Math.min(.99, o.q - 1);
-            const frei = Object.values(DIRS).filter(([a, b]) => !w.g[o.y + b]?.[o.x + a]), vor = frei.filter(([a, b]) => !(a === -o.d[0] && b === -o.d[1])), gerade = vor.find(([a, b]) => a === o.d[0] && b === o.d[1]);
-            o.d = gerade && Math.random() < .75 ? gerade : R.pick(vor.length ? vor : frei); o.fx = o.x; o.fy = o.y; o.x += o.d[0]; o.y += o.d[1]; if (o.d[0]) o.face = o.d[0];
-          }
-          o.ax = o.fx + (o.x - o.fx) * o.q; o.ay = o.fy + (o.y - o.fy) * o.q;
+          if (o.q >= 1) { o.q -= 1; o.i = (o.i + 1) % o.runde.length; }
+          const [x0, y0] = o.runde[o.i], [x1, y1] = o.runde[(o.i + 1) % o.runde.length]; o.ax = x0 + (x1 - x0) * o.q; o.ay = y0 + (y1 - y0) * o.q; if (x1 !== x0) o.face = x1 - x0;
         }
         if (!w.inv && Math.hypot(o.ax - ax, o.ay - ay) < .6) { w.inv = 2.4; o.halt = 2; w.tgt = null; puff(px, py, 10, '#fff'); verliere(w, () => { Object.assign(p, { x: 1, y: 1, fx: 1, fy: 1, q: 1 }); }); }
       }

@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.6.1';
+const VERSION = '2.6.2';
 const CHANGELOG = [
+  ['2.6.2', '01.01.2027', ['Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln', 'Labyrinth: Die Gans läuft immer dieselbe viereckige Runde, sodass man sie abpassen kann']],
   ['2.6.1', '01.01.2027', ['Anleitung um Ton-Tasten, Labyrinth-Steuerung, Gans, Plattform-Geschenke und Herzen ergänzt']],
   ['2.6.0', '01.01.2027', ['Musik und Geräusche schaltet man jetzt direkt oben im Spiel und auf der Landkarte an und aus, nicht mehr im Elternbereich', 'Taunus: mehr Schneemonster zum Drüberspringen', 'Taunus: Die Geschenke bekommt man nur noch, wenn Onni auf der Plattform steht', '2. Klasse: Ein Geschenk bringt ein verlorenes Herz zurück', 'Labyrinth: Die Gans watschelt jetzt durchs ganze Dorf, läuft geradeaus und biegt an Kreuzungen ab, ohne Nickerchen', 'Labyrinth: kein roter Kreis mehr beim Tippen']],
   ['2.5.1', '01.01.2027', ['Labyrinth: Steuerkreuz mit vier Pfeilen. Wer auf einen Weg tippt, dem läuft Onni selbst dorthin (2. Klasse höchstens sechs Felder weit)', 'Labyrinth: nur noch eine Gans. Sie läuft eine feste Strecke hin und her und macht zwischendurch ein Nickerchen, dann kommt Onni vorbei', 'iPad: Nach dem Drehen ins Querformat sitzt die Berührung wieder an der richtigen Stelle', 'Zahlen ab zehn werden als ganzes Wort gesprochen (zum Beispiel „zweiundfünfzig“)']],
@@ -318,10 +319,10 @@ function build(i) {
     if (c === 'U' && gy > 290) { seg(120); gy -= 70; seg(200); st(X + 200, gy - 34); st(X + 250, gy - 34); }
     if (c === 'D' && gy < GY) { seg(120); gy += 70; seg(200); st(X + 210, gy - 34); }
     if (c === 'E') { seg(520); w.foes.push({ k: w.theme.foe, x: X + 330, y: gy, a0: X + 220, a1: X + 460, dir: -1, v: easy ? 28 : 52 + i * 4, r: 20 }); if (!easy && i > 0) w.foes.push({ k: w.theme.foe, x: X + 250, y: gy, a0: X + 220, a1: X + 460, dir: 1, v: 58 + i * 4, r: 20 }); }
-    if (c === 'B') { seg(520); plat(X + 110, gy - 92, 120); const oben = plat(X + 275, gy - 176, 120); w.gifts.push({ x: X + 340, y: gy - 206, auf: i === 0 ? oben : null }); st(X + 150, gy - 122); st(X + 190, gy - 122); }
+    if (c === 'B') { seg(520); plat(X + 110, gy - 92, 120); const oben = plat(X + 275, gy - 176, 120); w.gifts.push({ x: X + 340, y: gy - 206, auf: i === 0 && !easy ? oben : null }); st(X + 150, gy - 122); st(X + 190, gy - 122); }
     if (c === 'M') { seg(120); const wd = easy ? 320 : 390; plat(X + 128, gy, easy ? 150 : 120, { mv: wd - (easy ? 166 : 136), sp: easy ? .75 : .95 }); x += wd; seg(140); for (let k = 0; k < 4; k++) st(X + 180 + k * (wd - 90) / 4, gy - 60); }
     if (c === 'C') { seg(120); const n = 3, pw = easy ? 92 : 76, gp = easy ? 48 : 66; for (let k = 0; k < n; k++) { plat(X + 120 + gp + k * (pw + gp), gy - (k % 2) * 24, pw, easy ? {} : { cr: 0 }); st(X + 120 + gp + k * (pw + gp) + pw / 2, gy - 54 - (k % 2) * 24); } x += n * (pw + gp) + gp; seg(140); }
-    if (c === 'T') { seg(560); w.tramps.push({ x: X + 170, y: gy, t: 9 }); const hoch = plat(X + 235, gy - 215, 190); w.gifts.push({ x: X + 330, y: gy - 245, auf: i === 0 ? hoch : null }); for (let k = 0; k < 3; k++) st(X + 178, gy - 100 - k * 45); }
+    if (c === 'T') { seg(560); w.tramps.push({ x: X + 170, y: gy, t: 9 }); const hoch = plat(X + 235, gy - 215, 190); w.gifts.push({ x: X + 330, y: gy - 245, auf: i === 0 && !easy ? hoch : null }); for (let k = 0; k < 3; k++) st(X + 178, gy - 100 - k * 45); }
     if (c === 'G') { seg(440); w.gates.push({ x: X + 260, y: gy, kind: kinds[g++ % 3] }); }
     if (c === 'Z') { seg(900); w.goal = X + 300; w.gy = gy; }
     if (c === 'X') { while (gy < GY) { gy += 70; seg(160); } const A = x; seg(1500); w.arena = { x: A, on: false }; w.gy = gy; w.goal = 1e9; }

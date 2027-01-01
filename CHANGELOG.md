@@ -1,5 +1,10 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.6.2 (01.01.2027)
+
+- Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln
+- Labyrinth: Die Gans läuft immer dieselbe viereckige Runde, sodass man sie abpassen kann
+
 ## Version 2.6.1 (01.01.2027)
 
 - Anleitung um Ton-Tasten, Labyrinth-Steuerung, Gans, Plattform-Geschenke und Herzen ergänzt
