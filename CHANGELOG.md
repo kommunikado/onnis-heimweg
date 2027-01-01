@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.6.4 (01.01.2027)
+
+- Die Anzeigen oben werden nicht mehr zusammengequetscht: Zahlen und Bilder bleiben immer im Rahmen
+
 ## Version 2.6.3 (01.01.2027)
 
 - Die Knöpfe und Anzeigen oben überlappen nicht mehr: Auf schmalen Bildschirmen stehen sie jetzt ordentlich in zwei Reihen

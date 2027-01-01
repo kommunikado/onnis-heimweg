@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.6.3';
+const VERSION = '2.6.4';
 const CHANGELOG = [
+  ['2.6.4', '01.01.2027', ['Die Anzeigen oben werden nicht mehr zusammengequetscht: Zahlen und Bilder bleiben immer im Rahmen']],
   ['2.6.3', '01.01.2027', ['Die Knöpfe und Anzeigen oben überlappen nicht mehr: Auf schmalen Bildschirmen stehen sie jetzt ordentlich in zwei Reihen']],
   ['2.6.2', '01.01.2027', ['Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln', 'Labyrinth: Die Gans läuft immer dieselbe viereckige Runde, sodass man sie abpassen kann']],
   ['2.6.1', '01.01.2027', ['Anleitung um Ton-Tasten, Labyrinth-Steuerung, Gans, Plattform-Geschenke und Herzen ergänzt']],
