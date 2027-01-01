@@ -14,7 +14,7 @@ const ANLEITUNG = [
     <h4>Einstellungen je Kind</h4>
     <ul><li><b>Vorlesen:</b> in der Vorschule an, in der 2. Klasse aus. Die Lautsprecher-Taste liest immer vor.</li><li><b>Onni läuft allein:</b> in der Vorschule an. Tippen heißt dann springen, vor Löchern wartet Onni.</li><li><b>Mit Herzen spielen (Vorschule):</b> am Anfang aus, Fehler kosten nichts. Eingeschaltet geht es ohne Herzen ab dem letzten Abschnitt weiter.</li><li><b>Wenn alle Herzen weg sind (2. Klasse):</b> „Station von vorn“ oder „Ab letztem Abschnitt“. Bei Brummel geht es immer mit der aktuellen Runde weiter.</li><li><b>Zeit messen:</b> in den Stationen 1, 4 und 5, in der 2. Klasse am Anfang an. Bei Rätseln, in der Pause und beim Vorlesen hält die Uhr an.</li></ul>
     <h4>Für das ganze Spiel</h4>
-    <ul><li><b>Musik und Geräusche</b> lassen sich einzeln ausschalten.</li><li><b>Testen:</b> Alle Stationen sind offen, und es wird nichts gespeichert.</li></ul>`],
+    <ul><li><b>Testen:</b> Alle Stationen sind offen, und es wird nichts gespeichert.</li></ul>`],
   ['So wird gespielt', `
     <p>Wichtel Onni wandert in sieben Stationen vom Taunus zur Werkstatt des Weihnachtsmanns am Nordpol. Jede Station bringt einen goldenen Buchstaben. Alle sieben ergeben das Zauberwort für die Tür.</p>
     <ol><li>Auf dem Startbildschirm den eigenen Namen antippen.</li><li>Auf der Landkarte die <b>goldene Zahl</b> antippen, dann <b>Los geht’s!</b></li><li>Sterne und Geschenke sammeln und unterwegs die Rätsel lösen.</li><li>Am Ende auf <b>Weiter</b> tippen. Onni wandert zur nächsten Station.</li></ol>

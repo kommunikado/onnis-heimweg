@@ -1,5 +1,14 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.6.0 (01.01.2027)
+
+- Musik und Geräusche schaltet man jetzt direkt oben im Spiel und auf der Landkarte an und aus, nicht mehr im Elternbereich
+- Taunus: mehr Schneemonster zum Drüberspringen
+- Taunus: Die Geschenke bekommt man nur noch, wenn Onni auf der Plattform steht
+- 2. Klasse: Ein Geschenk bringt ein verlorenes Herz zurück
+- Labyrinth: Die Gans watschelt jetzt durchs ganze Dorf, läuft geradeaus und biegt an Kreuzungen ab, ohne Nickerchen
+- Labyrinth: kein roter Kreis mehr beim Tippen
+
 ## Version 2.5.1 (01.01.2027)
 
 - Labyrinth: Steuerkreuz mit vier Pfeilen. Wer auf einen Weg tippt, dem läuft Onni selbst dorthin (2. Klasse höchstens sechs Felder weit)
