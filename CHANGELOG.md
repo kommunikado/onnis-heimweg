@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.7.2 (01.01.2027)
+
+- Landkarte: Der Name des Kindes steht jetzt unten links, oben ist Platz für „Weg zeigen“
+
 ## Version 2.7.1 (01.01.2027)
 
 - Landkarte: Der Name wird auf dem Handy wieder ganz angezeigt, die Taste daneben heißt dort kurz „Weg“
