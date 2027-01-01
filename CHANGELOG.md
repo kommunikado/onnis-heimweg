@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.6.1 (01.01.2027)
+
+- Anleitung um Ton-Tasten, Labyrinth-Steuerung, Gans, Plattform-Geschenke und Herzen ergänzt
+
 ## Version 2.6.0 (01.01.2027)
 
 - Musik und Geräusche schaltet man jetzt direkt oben im Spiel und auf der Landkarte an und aus, nicht mehr im Elternbereich
