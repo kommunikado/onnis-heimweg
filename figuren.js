@@ -2,10 +2,10 @@
 const OL = '#3B2A1A';
 const HATS = [
   { n: 'Rot', c: ['#D8362F', '#A5231F'], cost: 0 },
-  { n: 'Blau', c: ['#3E7BD6', '#28539B'], cost: 40 },
-  { n: 'Tanne', c: ['#2F9A63', '#1E6B43'], cost: 90 },
-  { n: 'Lila', c: ['#9A5BD0', '#6C3A9B'], cost: 160 },
-  { n: 'Regenbogen', c: ['rainbow', '#7a3a7a'], cost: 260 },
+  { n: 'Blau', c: ['#3E7BD6', '#28539B'], cost: 50 },
+  { n: 'Tanne', c: ['#2F9A63', '#1E6B43'], cost: 100 },
+  { n: 'Pink', c: ['#E8599A', '#A93468'], cost: 150 },
+  { n: 'Regenbogen', c: ['rainbow', '#7a3a7a'], cost: 250 },
   { n: 'Gold', c: ['#FFD24A', '#D09A1C'], cost: 400 },
 ];
 const RB = ['#E5484D', '#F2933A', '#F9D648', '#4DB870', '#3E8EDE', '#9A5BD0'];

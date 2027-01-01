@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.7.2';
+const VERSION = '2.8.0';
 const CHANGELOG = [
+  ['2.8.0', '01.01.2027', ['Mützen: neue Sternschwellen (Blau 50, Tanne 100, Pink 150, Regenbogen 250, Gold 400), die lila Mütze ist jetzt pink']],
   ['2.7.2', '01.01.2027', ['Landkarte: Der Name des Kindes steht jetzt unten links, oben ist Platz für „Weg zeigen“']],
   ['2.7.1', '01.01.2027', ['Landkarte: Der Name wird auf dem Handy wieder ganz angezeigt, die Taste daneben heißt dort kurz „Weg“']],
   ['2.7.0', '01.01.2027', ['Oben gibt es nur noch eine Ton-Taste: Sie öffnet die Auswahl für Musik und Geräusche, und alles passt in eine Reihe']],

@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.8.0 (01.01.2027)
+
+- Mützen: neue Sternschwellen (Blau 50, Tanne 100, Pink 150, Regenbogen 250, Gold 400), die lila Mütze ist jetzt pink
+
 ## Version 2.7.2 (01.01.2027)
 
 - Landkarte: Der Name des Kindes steht jetzt unten links, oben ist Platz für „Weg zeigen“
