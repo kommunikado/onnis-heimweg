@@ -51,7 +51,7 @@ h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:
 .node span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-size:13px;line-height:1.1;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:3px 8px;white-space:nowrap}
 #map .bar{background:var(--paper);border-bottom:3px solid var(--ink);height:68px;padding-block:7px}
 #map .bar>button{flex:none}#mName{display:block;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;line-height:32px}
-@media(max-width:480px){#map .bar{gap:5px;padding-inline:6px}#mBack{width:44px;height:44px}#mName,#mTour,#mHats{font-size:14px;padding:4px 9px}#mHats{gap:4px}#mHats svg{width:17px;height:17px}}@media(max-width:360px){#mName{display:none}}
+@media(max-width:480px){#map .bar{gap:5px;padding-inline:6px}#mBack{width:44px;height:44px}#mName,#mTour,#mHats{font-size:14px;padding:4px 9px}#mHats{gap:4px}#mHats svg{width:17px;height:17px}}@media(max-width:480px){#mTour .lang{display:none}}@media(max-width:340px){#mName{display:none}}
 #mapScroll{top:68px!important;background:#EADBB6}
 #mapEnd{height:0}#map:has(#tour:not([hidden])) #mapEnd{height:170px}
 #mOnni{position:absolute;inset:auto;width:92px;height:92px;transform:translate(-50%,-112%);pointer-events:none}
@@ -184,7 +184,7 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 
 <section id="map" class="screen" hidden>
   <div id="mapScroll"><div id="mapIn"><img src="karte.svg" alt="Landkarte vom Taunus bis zum Nordpol"><div id="spur"></div><div id="nodes"></div><canvas id="mOnni"></canvas></div><div id="mapEnd"></div></div>
-  <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><button class="pill" id="mTour">Weg zeigen</button><button class="pill" id="mHats"></button><button class="round tonT" aria-label="Ton einstellen" aria-haspopup="dialog"></button></div>
+  <div class="bar"><button class="round" id="mBack" aria-label="Zurück"></button><div class="pill" id="mName"></div><div class="sp"></div><button class="pill" id="mTour" aria-label="Weg zeigen"><span>Weg<span class="lang"> zeigen</span></span></button><button class="pill" id="mHats"></button><button class="round tonT" aria-label="Ton einstellen" aria-haspopup="dialog"></button></div>
   <div id="tour" hidden><p id="tourT"></p><button class="red" id="tourX">Überspringen</button></div>
 </section>
 
@@ -198,10 +198,10 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 <div id="tonwahl" hidden><div class="box" role="dialog" aria-label="Ton einstellen"><button class="pill" data-t="music"></button><button class="pill" data-t="sound"></button><button class="pill" data-t="zu">Fertig</button></div></div>
   <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js?v=2.7.0"></script>
-<script src="figuren.js?v=2.7.0"></script>
-<script src="spiele.js?v=2.7.0"></script>
-<script src="anleitung.js?v=2.7.0"></script>
-<script src="spiel.js?v=2.7.0"></script>
+<script src="raetsel.js?v=2.7.1"></script>
+<script src="figuren.js?v=2.7.1"></script>
+<script src="spiele.js?v=2.7.1"></script>
+<script src="anleitung.js?v=2.7.1"></script>
+<script src="spiel.js?v=2.7.1"></script>
 </body>
 </html>

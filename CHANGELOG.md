@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.7.1 (01.01.2027)
+
+- Landkarte: Der Name wird auf dem Handy wieder ganz angezeigt, die Taste daneben heißt dort kurz „Weg“
+
 ## Version 2.7.0 (01.01.2027)
 
 - Oben gibt es nur noch eine Ton-Taste: Sie öffnet die Auswahl für Musik und Geräusche, und alles passt in eine Reihe
