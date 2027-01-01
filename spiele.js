@@ -5,7 +5,7 @@ const ptr = { x: 0, y: 0, down: false, sx: 0, sy: 0, wisch: null, tipp: false };
 const DIRS = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
 // Herz verlieren. Sind alle weg, entscheidet die Regel aus dem Elternbereich, wie es weitergeht.
 function verliere(w, zurueck) { sfx.hit(); herzWeg(w, zurueck); }
-const raetsel = (w, weiter) => askKind(w.kinds[w.kn++ % 3], (first) => { if (!first) w.wrong++; w.got += 3; if (w.hz && w.hearts < 3) w.hearts++; hud(); weiter(); });
+const raetsel = (w, weiter) => askKind(w.kinds[w.kn++ % 3], (first) => { if (!first) w.wrong++; w.got += 3; w.tgt = null; if (w.hz && w.hearts < 3) w.hearts++; hud(); weiter(); });
 const nimmStern = (w, x, y) => { w.got++; sfx.star(); puff(x, y, 5, '#F9C83C', 90); hud(); };
 const nimmGeschenk = (w, x, y) => { w.gg++; w.got += 5; sfx.gift(); puff(x, y, 16, '#4DB870'); hud(); };
 function funken(w, c) { for (const f of w.fx) { c.globalAlpha = Math.min(1, Math.max(0, f.l * 1.6)); dot(c, f.x, f.y, 4.5, f.c); } c.globalAlpha = 1; }
@@ -68,25 +68,37 @@ const GAMES = {
       const D = this.dist(w, 1, 1), frei = R.mix(Object.keys(D).map((k) => k.split(',').map(Number)).filter(([x, y]) => D[x + ',' + y] > 2 && !(x === n - 2 && y === m - 2)));
       const weit = []; for (const f of frei) if (weit.length < 6 && weit.every((q) => Math.abs(q[0] - f[0]) + Math.abs(q[1] - f[1]) > (w.easy ? 1 : 2))) weit.push(f); for (const f of frei) if (weit.length < 6 && !weit.includes(f)) weit.push(f);
       w.it = weit.map(([x, y], i) => ({ x, y, k: i < 3 ? 'z' : 'g', i })); for (const [x, y] of frei) if (!weit.some((q) => q[0] === x && q[1] === y) && Math.random() < .5) w.it.push({ x, y, k: 's' });
-      w.zu = 0; w.ziel = '0/3'; w.inv = 0; w.gans = w.easy ? [] : [0, 1].map((i) => { const f = frei.filter(([x, y]) => D[x + ',' + y] > 7); const q = f[i * 3 % f.length] || frei[i]; return { x: q[0], y: q[1], fx: q[0], fy: q[1], q: 1, d: [1, 0] }; });
+      w.zu = 0; w.ziel = '0/3'; w.inv = 0; w.tgt = null; w.gans = [];
+      if (!w.easy) {
+        let weg = null;
+        for (const len of [5, 4, 3, 2]) { for (const s of frei.filter(([x, y]) => D[x + ',' + y] > 7)) { const E = this.dist(w, ...s), z = Object.keys(E).find((k) => { const [x, y] = k.split(',').map(Number); return E[k] === len && D[k] > 5 && !(x === n - 2 && y === m - 2); }); if (!z) continue; let [x, y] = z.split(',').map(Number); weg = [[x, y]]; while (E[x + ',' + y]) { const d = Object.values(DIRS).find(([a, b]) => E[(x + a) + ',' + (y + b)] === E[x + ',' + y] - 1); x += d[0]; y += d[1]; weg.push([x, y]); } break; } if (weg) break; }
+        if (weg) w.gans = [{ weg, i: 0, r: 1, q: 0, wach: 4, schlaf: 0, face: 1, ax: weg[0][0], ay: weg[0][1] }];
+      }
     },
-    start() { tip(jeNach('Zeig mit dem Finger, wohin Onni laufen soll!', 'Lauf mit den Pfeiltasten durch das Dorf!'), 5); },
+    start() { tip(jeNach('Tippe auf den Weg oder nimm die Pfeile!', 'Lauf mit den Pfeiltasten durch das Dorf!'), 5); },
     dist(w, x, y) { const D = { [x + ',' + y]: 0 }, Q = [[x, y]]; for (const [a, b] of Q) for (const [i, j] of Object.values(DIRS)) { const u = a + i, v = b + j; if (!w.g[v]?.[u] && w.g[v] && u >= 0 && u < w.n && !((u + ',' + v) in D)) { D[u + ',' + v] = D[a + ',' + b] + 1; Q.push([u, v]); } } return D; },
-    mass(w) { const oben = 70 / sc, T = Math.min((VW - 12) / w.n, (VH - oben - 8) / w.m); return { T, ox: (VW - T * w.n) / 2, oy: oben + (VH - oben - 8 - T * w.m) / 2 }; },
+    mass(w) { const oben = 70 / sc, kreuz = laptop ? 0 : (innerHeight < 480 || innerWidth < 480 ? 168 : 216) / sc, quer = VW >= VH, bw = VW - (quer ? kreuz : 0), bh = VH - (quer ? 0 : kreuz), T = Math.min((bw - 12) / w.n, (bh - oben - 8) / w.m); return { T, ox: (bw - T * w.n) / 2, oy: oben + (bh - oben - 8 - T * w.m) / 2 }; },
+    // Nächstes freies Feld zum Finger; Onni findet den Weg dorthin selbst (2. Klasse höchstens 6 Schritte weit)
+    zeige(w, M) { const zx = (ptr.x - M.ox) / M.T, zy = (ptr.y - M.oy) / M.T; if (zx < -1 || zy < -1 || zx > w.n + 1 || zy > w.m + 1) return; let best = null, bd = 1.6; for (let y = 0; y < w.m; y++) for (let x = 0; x < w.n; x++) if (!w.g[y][x]) { const d = Math.hypot(x + .5 - zx, y + .5 - zy); if (d < bd) { bd = d; best = [x, y]; } } if (!best) return; const p = w.pos, D = this.dist(w, ...best); let [x, y] = [p.x, p.y]; for (let k = 0; k < (w.easy ? 99 : 6); k++) { const h = D[x + ',' + y]; if (!h) break; const s = Object.values(DIRS).find(([a, b]) => D[(x + a) + ',' + (y + b)] === h - 1); x += s[0]; y += s[1]; } w.tgt = [x, y]; },
     step(w, dt) {
       const p = w.pos, M = this.mass(w); w.inv = Math.max(0, w.inv - dt);
       const geh = (o, sp) => { o.q = Math.min(1, o.q + sp * dt); };
       geh(p, w.easy ? 4.2 : 5);
+      if (ptr.down || ptr.tipp) { this.zeige(w, M); ptr.tipp = false; }
       if (p.q >= 1) {
         let d = keys.L ? DIRS.L : keys.R ? DIRS.R : keys.U ? DIRS.U : keys.D ? DIRS.D : null;
-        if (ptr.down) { const zx = (ptr.x - M.ox) / M.T, zy = (ptr.y - M.oy) / M.T, dx = zx - p.x - .5, dy = zy - p.y - .5;
-          if (w.easy) { const D = this.dist(w, Math.max(0, Math.min(w.n - 1, Math.floor(zx))), Math.max(0, Math.min(w.m - 1, Math.floor(zy)))), hier = D[p.x + ',' + p.y]; if (hier > 0 && !w.g[Math.floor(zy)]?.[Math.floor(zx)]) d = Object.values(DIRS).find(([a, b]) => D[(p.x + a) + ',' + (p.y + b)] === hier - 1); }
-          if (!d && Math.hypot(dx, dy) > .6) { const h = [Math.sign(dx), 0], v = [0, Math.sign(dy)], o = Math.abs(dx) > Math.abs(dy) ? [h, v] : [v, h]; d = o.find(([a, b]) => (a || b) && !w.g[p.y + b]?.[p.x + a] && (a ? Math.abs(dx) > .5 : Math.abs(dy) > .5)); } }
+        if (d) w.tgt = null;
+        else if (w.tgt) { const D = this.dist(w, ...w.tgt), hier = D[p.x + ',' + p.y]; if (hier > 0) d = Object.values(DIRS).find(([a, b]) => D[(p.x + a) + ',' + (p.y + b)] === hier - 1); else w.tgt = null; }
         w.lauf = !!d; if (d && !w.g[p.y + d[1]]?.[p.x + d[0]]) { p.fx = p.x; p.fy = p.y; p.x += d[0]; p.y += d[1]; p.q = 0; if (d[0]) w.face = d[0]; } else w.lauf = false;
       }
       const ax = p.fx + (p.x - p.fx) * p.q, ay = p.fy + (p.y - p.fy) * p.q; w.ax = ax; w.ay = ay; const px = M.ox + (ax + .5) * M.T, py = M.oy + (ay + .5) * M.T;
       for (const i of w.it) if (!i.weg && Math.hypot(i.x - ax, i.y - ay) < .45) { i.weg = 1; if (i.k === 's') nimmStern(w, px, py); else if (i.k === 'g') nimmGeschenk(w, px, py); else { w.zu++; w.ziel = w.zu + '/3'; sfx.gift(); puff(px, py, 14, '#fff'); hud(); if (w.easy && w.zu === 2) say(this.zutat[i.i] + '!'); else raetsel(w, () => { if (w.zu === 3) tip('Alles da! Lauf schnell zu Nisse!', 4); }); return; } }
-      for (const o of w.gans) { geh(o, 2.1); if (o.q >= 1) { const m = Object.values(DIRS).filter(([a, b]) => !w.g[o.y + b]?.[o.x + a]), vor = m.filter(([a, b]) => !(a === -o.d[0] && b === -o.d[1])); o.d = R.pick(vor.length ? vor : m); o.fx = o.x; o.fy = o.y; o.x += o.d[0]; o.y += o.d[1]; o.q = 0; } o.ax = o.fx + (o.x - o.fx) * o.q; o.ay = o.fy + (o.y - o.fy) * o.q; if (!w.inv && Math.hypot(o.ax - ax, o.ay - ay) < .6) { w.inv = 2.4; puff(px, py, 10, '#fff'); verliere(w, () => { Object.assign(p, { x: 1, y: 1, fx: 1, fy: 1, q: 1 }); }); } }
+      for (const o of w.gans) {
+        if (o.schlaf > 0) { o.schlaf -= dt; if (o.schlaf <= 0) o.wach = 4; continue; }
+        o.wach -= dt; const j = o.i + o.r, [x0, y0] = o.weg[o.i], [x1, y1] = o.weg[j]; o.q += 1.5 * dt; if (x1 !== x0) o.face = x1 - x0;
+        if (o.q >= 1) { o.q = 0; o.i = j; if (j === 0 || j === o.weg.length - 1) o.r = -o.r; [o.ax, o.ay] = o.weg[j]; if (o.wach <= 0) o.schlaf = 3; } else { o.ax = x0 + (x1 - x0) * o.q; o.ay = y0 + (y1 - y0) * o.q; }
+        if (!w.inv && Math.hypot(o.ax - ax, o.ay - ay) < .6) { w.inv = 2.4; w.tgt = null; puff(px, py, 10, '#fff'); verliere(w, () => { Object.assign(p, { x: 1, y: 1, fx: 1, fy: 1, q: 1 }); }); }
+      }
       if (Math.hypot(w.goal2.x - ax, w.goal2.y - ay) < .3) { if (w.zu === 3) finish(); else if (!w.sagt || w.t - w.sagt > 6) { w.sagt = w.t; tip('Nisse braucht noch Zutaten!', 3); } }
     },
     topf(c, i) { if (i === 0) { shape(c, 'M-9 14V-6L-4 -14V-20H4V-14L9 -6V14Z', '#fff', 2.4); shape(c, 'M-9 -1H9V8H-9Z', '#4A90E2', 2); } else if (i === 1) { shape(c, 'M-14 14C-18 0 -12 -10 -7 -12L-9 -19H9L7 -12C12 -10 18 0 14 14Z', '#E9D3A2', 2.4); for (const [x, y] of [[-5, 0], [3, 3], [-1, 8], [6, -3]]) el(c, x, y, 3.4, 1.8, '#fff', 1.2, .6); } else { for (const x of [-7, 0, 7]) { c.save(); c.rotate(.25); c.beginPath(); c.roundRect(x - 3.4, -18, 6.8, 34, 3); c.fillStyle = '#A55B2A'; c.fill(); c.strokeStyle = OL; c.lineWidth = 2; c.stroke(); c.restore(); } shape(c, 'M-13 0L13 6', null, 4); } },
@@ -98,10 +110,11 @@ const GAMES = {
       for (const i of w.it) if (!i.weg) bei(i.x, i.y, () => { if (i.k === 's') { c.scale(.8, .8); star(c, 13); } else { c.translate(0, Math.sin(w.t * 3 + i.x) * 2.5); c.globalAlpha = .3; dot(c, 0, 0, 26, '#FFD978'); c.globalAlpha = 1; if (i.k === 'g') gift(c); else { c.scale(1.15, 1.15); this.topf(c, i.i); } } });
       bei(w.goal2.x, w.goal2.y, () => { c.globalAlpha = .35 + .15 * Math.sin(w.t * 4); dot(c, 0, 0, 30, w.zu === 3 ? '#7fd6a0' : '#FFD978'); c.globalAlpha = 1; c.translate(0, 24); c.scale(.72, .72); FR.Nisse(c, w.t); });
       for (let y = 0; y < w.m; y++) for (let x = 0; x < w.n; x++) if (w.g[y][x]) { const r = hash(x * 7 + y * 31); bei(x, y, () => { if (r < .34 && x && y && x < w.n - 1 && y < w.m - 1) { c.translate(0, 28); house(c, 0, 0, .98, ['#D9604C', '#F2B632', '#6FA8C9'][Math.floor(r * 100) % 3], '#7a4538'); c.strokeStyle = OL; c.lineWidth = 2; c.strokeRect(-23.5, -33, 47, 35); } else { c.beginPath(); c.roundRect(-30, -30, 60, 60, 15); c.fillStyle = '#2f7a56'; c.fill(); c.strokeStyle = OL; c.lineWidth = 2; c.stroke(); shape(c, 'M-28 -8C-32 -36 32 -36 28 -8C20 0 14 -8 6 -4C-2 2 -10 -6 -16 -2C-22 2 -26 -2 -28 -8Z', '#fff', 1.6); if (r > .7) dot(c, 8, 14, 3.4, '#E5484D'); if (r > .5) dot(c, -10, 12, 3.4, '#F2B632'); } }); }
-      for (const o of w.gans) bei(o.ax ?? o.x, o.ay ?? o.y, () => { c.translate(0, 22); c.scale((o.d[0] || 1) * .78, .78); shape(c, 'M-6 -8v8M6 -8v8', null, 3); shape(c, 'M-28 -24C-22 -8 14 -2 20 -20C20 -28 14 -44 18 -52L8 -54C4 -44 6 -34 -4 -32C-12 -32 -20 -30 -28 -24Z', '#fff', 2.4); el(c, 14, -54, 9, 8, '#fff', 2.4); shape(c, 'M21 -57L35 -52L21 -49Z', '#F2933A', 2); dot(c, 15, -56, 2); });
+      for (const o of w.gans) bei(o.ax ?? o.x, o.ay ?? o.y, () => { c.translate(0, 22); c.scale(o.face * .78, .78); if (o.schlaf > 0) { c.save(); c.scale(o.face, 1); c.fillStyle = OL; c.font = '900 22px Nunito,sans-serif'; c.fillText('z z', -6, -68 - Math.sin(w.t * 3) * 3); c.restore(); c.globalAlpha = .75; } shape(c, 'M-6 -8v8M6 -8v8', null, 3); shape(c, 'M-28 -24C-22 -8 14 -2 20 -20C20 -28 14 -44 18 -52L8 -54C4 -44 6 -34 -4 -32C-12 -32 -20 -30 -28 -24Z', '#fff', 2.4); el(c, 14, -54, 9, 8, '#fff', 2.4); shape(c, 'M21 -57L35 -52L21 -49Z', '#F2933A', 2); dot(c, 15, -56, 2); });
       if (!(w.inv > 0 && Math.floor(w.t * 12) % 2)) bei(w.ax ?? 1, w.ay ?? 1, () => { c.translate(0, 24); c.scale((w.face || 1) * .84, .84); onni(c, { t: w.t, run: w.lauf || w.pos.q < 1 ? 1 : 0, hat: prof().hat, happy: !!w.over }); });
       c.restore();
       if (!w.easy && !w.over) { const x = ox + ((w.ax ?? 1) + .5) * T, y = oy + ((w.ay ?? 1) + .5) * T, r = T * (2.7 + w.zu * .55), g = c.createRadialGradient(x, y, r * .45, x, y, r); g.addColorStop(0, 'rgba(18,16,52,0)'); g.addColorStop(.75, 'rgba(18,16,52,.72)'); g.addColorStop(1, 'rgba(18,16,52,.93)'); c.fillStyle = g; c.fillRect(0, 0, VW, VH); const zx = ox + (w.goal2.x + .5) * T, zy = oy + (w.goal2.y + .5) * T; c.globalAlpha = .5 + .3 * Math.sin(w.t * 3); dot(c, zx, zy, T * .13, '#FFD978'); c.globalAlpha = 1; }
+      if (w.tgt && !w.over) { c.beginPath(); c.arc(ox + (w.tgt[0] + .5) * T, oy + (w.tgt[1] + .5) * T, T * .3, 0, 7); c.strokeStyle = '#C8302C'; c.lineWidth = 4; c.stroke(); }
       funken(w, c);
     },
   },

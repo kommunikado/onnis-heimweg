@@ -1,5 +1,12 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.5.1 (01.01.2027)
+
+- Labyrinth: Steuerkreuz mit vier Pfeilen. Wer auf einen Weg tippt, dem läuft Onni selbst dorthin (2. Klasse höchstens sechs Felder weit)
+- Labyrinth: nur noch eine Gans. Sie läuft eine feste Strecke hin und her und macht zwischendurch ein Nickerchen, dann kommt Onni vorbei
+- iPad: Nach dem Drehen ins Querformat sitzt die Berührung wieder an der richtigen Stelle
+- Zahlen ab zehn werden als ganzes Wort gesprochen (zum Beispiel „zweiundfünfzig“)
+
 ## Version 2.5.0 (30.12.2026)
 
 - Anleitung auf der Startseite: Installation, Ersteinrichtung, Spielanleitung und Hilfe, durchsuchbar und mit Changelog

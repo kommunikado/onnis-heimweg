@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 const CHANGELOG = [
+  ['2.5.1', '01.01.2027', ['Labyrinth: Steuerkreuz mit vier Pfeilen. Wer auf einen Weg tippt, dem läuft Onni selbst dorthin (2. Klasse höchstens sechs Felder weit)', 'Labyrinth: nur noch eine Gans. Sie läuft eine feste Strecke hin und her und macht zwischendurch ein Nickerchen, dann kommt Onni vorbei', 'iPad: Nach dem Drehen ins Querformat sitzt die Berührung wieder an der richtigen Stelle', 'Zahlen ab zehn werden als ganzes Wort gesprochen (zum Beispiel „zweiundfünfzig“)']],
   ['2.5.0', '30.12.2026', ['Anleitung auf der Startseite: Installation, Ersteinrichtung, Spielanleitung und Hilfe, durchsuchbar und mit Changelog', 'Für Eltern: Beim Wechsel der Fassung stellen sich Vorlesen, „Onni läuft allein“ und Zeitmessung passend ein', 'Copyright-Hinweis ergänzt']],
   ['2.4.0', '30.12.2026', ['Bilder-Sudoku: Nur das gesuchte Feld hat ein großes Fragezeichen und einen roten Rahmen, Reihe und Spalte sind hinterlegt', 'Nordsee: Die Aufgabe steht am Anfang groß in der Mitte und bleibt danach als Schild oben stehen', 'Tipp-Taste bei allen Rätseln. Jedes Worträtsel der 2. Klasse hat einen eigenen Tipp, beim zweiten Tippen hilft Onni ein Stück weiter', 'Landkarte: Onni wandert jetzt auch dann zur nächsten Station, wenn die Wegvorführung noch lief. Die Karte ist dabei näher dran, und er hinterlässt Fußspuren', 'Landkarte: Sind alle Stationen geschafft, läuft Onni nach einer Wiederholung zur jeweils nächsten Station']],
   ['2.3.0', '29.12.2026', ['2. Klasse: keine Malaufgaben mehr, dafür größere Zahlen bei Plus und Minus bis 100, auch als Kettenaufgaben', '2. Klasse: 15 verschiedene Textaufgaben, etwa jede dritte Rechenaufgabe ist eine Geschichte', '2. Klasse: Bilder-Sudoku mit 4 mal 4 Feldern, es wird im Lauf der Reise schwieriger', '2. Klasse: Sind alle Herzen weg, beginnt die Station von vorn. Unter „Für Eltern“ lässt sich „Ab letztem Abschnitt“ wählen. Bei Brummel geht es immer mit der aktuellen Runde weiter', '2. Klasse: Brummel wirft schneller und auf vier Bahnen', '2. Klasse: In der Nordsee gibt es keine Fünfer- und Viererreihe mehr', 'Zeitmessung mit Bestzeit in den Stationen 1, 4 und 5, je Kind einstellbar', 'Vorschule: Beim Klettern steuert das Kind selbst. Es tippt auf einen Stein, dann springt Onni dorthin', 'Vorschule: acht kleine Geschichten mit Bildern, Bilder-Sudoku mit 3 mal 3 Feldern, Zahlen bis 12', 'Vorschule: Die Warnfarbe der Bahn bleibt, bis der Schneeball vorbei ist. Die Bälle sind etwas schneller', 'Vorschule: Spielen mit Herzen ist unter „Für Eltern“ einschaltbar', 'Onni wandert nach jeder Station auf der Landkarte zum nächsten Feld, auch im Testmodus', 'Alle neuen Sätze sind mit Erzähler und Wichtel aufgenommen']],
@@ -115,7 +116,7 @@ const packs = {}; let quelle = null;
 const intern = window.ONNI_PAKET; // nur in der Laptop-Datei: Stimmen stecken in der Seite selbst
 const ausText = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
 function ladeStimme(n) { // Verzeichnis und Tonpakete holen, Pakete enthalten viele kurze MP3 hintereinander
-  return (packs[n] ??= (async () => { const ix = intern ? JSON.parse($(`stimme-${n}`).textContent) : await (await fetch(`stimme-${n}.json?v=${VERSION}`)).json(); const teile = {}; return { hat: (k) => k in ix, hol: async (k) => { const [t, von, len] = ix[k]; teile[t] ??= intern ? Promise.resolve().then(() => ausText($(`stimme-${n}-${t}`).textContent.trim())) : fetch(`stimme-${n}-${t}.mp3`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); let buf; try { buf = await teile[t]; } catch (e) { delete teile[t]; throw e; } return ac.decodeAudioData(buf.slice(von, von + len)); } }; })().catch((e) => { delete packs[n]; throw e; }));
+  return (packs[n] ??= (async () => { const ix = intern ? JSON.parse($(`stimme-${n}`).textContent) : await (await fetch(`stimme-${n}.json?v=${VERSION}`)).json(); const teile = {}; return { hat: (k) => k in ix, hol: async (k) => { const [t, von, len] = ix[k]; teile[t] ??= intern ? Promise.resolve().then(() => ausText($(`stimme-${n}-${t}`).textContent.trim())) : fetch(`stimme-${n}-${t}.mp3?v=${VERSION}`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); let buf; try { buf = await teile[t]; } catch (e) { delete teile[t]; throw e; } return ac.decodeAudioData(buf.slice(von, von + len)); } }; })().catch((e) => { delete packs[n]; throw e; }));
 }
 const welche = () => (VO.src.startsWith('rec:') ? VO.src.slice(4) : STIMMEN[0][0]);
 function say(text, force, src = VO.src) {
@@ -337,9 +338,12 @@ function startLevel(i) {
 let laptop = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const jeNach = (finger, taste) => (laptop ? taste : finger);
 document.addEventListener('pointerdown', (e) => { const l = e.pointerType === 'mouse'; if (l !== laptop) { laptop = l; tasten(); } }, true);
-function tasten() { $('touch').classList.toggle('aus', laptop); }
+function tasten() { $('touch').classList.toggle('aus', laptop); kreuz(); }
+// Steuerkreuz im Labyrinth
+function kreuz() { $('dpad').hidden = laptop || W?.game !== 'maze'; }
+for (const b of document.querySelectorAll('#dpad button')) { const k = b.dataset.k; b.addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); try { b.setPointerCapture(e.pointerId); } catch {} keys[k] = true; if (W) W.tgt = null; }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { keys[k] = false; }); }
 let tipT = 0; function tip(t, s = 5) { $('tip').hidden = !t; if (t) { $('tip').textContent = t; tipT = s; say(t); } }
-function hud() { $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; const fang = W.game === 'fang'; $('auftrag').hidden = !fang; if (fang) GAMES.fang.schild(W); $('hZiel').hidden = !W.ziel || fang; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hZeit').hidden = !W.uhr; $('hZeit').textContent = zeit(W.zeit); $('hHearts').hidden = !W.hz; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
+function hud() { kreuz(); $('hStars').innerHTML = ico.star + W.got; $('hGifts').innerHTML = ico.gift + W.gg + '/3'; const fang = W.game === 'fang'; $('auftrag').hidden = !fang; if (fang) GAMES.fang.schild(W); $('hZiel').hidden = !W.ziel || fang; $('hZiel').innerHTML = W.ziel ? `<span>${{ fang: 'Fische', maze: 'Zutaten', climb: 'Höhe', slide: 'Eisfeld' }[W.game]}</span> ${W.ziel}` : ''; $('hZeit').hidden = !W.uhr; $('hZeit').textContent = zeit(W.zeit); $('hHearts').hidden = !W.hz; $('hHearts').innerHTML = ico.heart.repeat(Math.max(0, W.hearts)); }
 
 /* ===== Ablauf im Level ===== */
 const puff = (x, y, n, col, v = 160) => { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = v * (.3 + Math.random()); W.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, l: .7 + Math.random() * .4, c: col }); } };
@@ -453,7 +457,7 @@ const press = () => { audio(); if (W?.arena) return bahnWechsel(-1); if (W?.p) W
 $('bL').innerHTML = ico.L; $('bR').innerHTML = ico.R; $('bJ').innerHTML = ico.U;
 for (const [id, k] of [['bL', 'L'], ['bR', 'R'], ['bJ', 'J']]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); k === 'J' ? press() : (audio(), W?.arena ? bahnWechsel(k === 'L' ? -1 : 1) : (keys[k] = true)); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { keys[k] = false; }); }
 const cv = $('cv'), cx = cv.getContext('2d');
-const zeig = (e) => { ptr.x = e.clientX / sc; ptr.y = e.clientY / sc; };
+const zeig = (e) => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) * VW / r.width; ptr.y = (e.clientY - r.top) * VH / r.height; };
 cv.addEventListener('pointerdown', (e) => { e.preventDefault(); if (scr !== 'hud') return; if (W?.game) { audio(); zeig(e); if (tipT > 0 && tipT < 3.8) { tipT = 0; $('tip').hidden = true; } ptr.down = true; ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.gew = false; try { cv.setPointerCapture(e.pointerId); } catch {} } else if (W?.arena) { audio(); zeig(e); bahnWechsel(ptr.y < yo + W.p.y - 30 ? -1 : 1); } else press(); });
 cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && scr === 'hud' && (W?.game === 'fang' || W?.game === 'climb')) { zeig(e); ptr.maus = true; } if (!ptr.down) return; zeig(e); const dx = ptr.x - ptr.sx, dy = ptr.y - ptr.sy; if (!ptr.gew && Math.hypot(dx, dy) > 26 / sc) { ptr.gew = true; ptr.wisch = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy > 0 ? 'D' : 'U'; } });
 for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { keys.J = false; if (ptr.down && !ptr.gew && ev === 'pointerup') ptr.tipp = true; ptr.down = false; });
@@ -475,6 +479,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
 let VW = 960, VH = 540, sc = 1, yo = 0, dpr = 1;
 function resize() { const w = innerWidth, h = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = w * dpr; cv.height = h * dpr; sc = Math.min(h / 540, w / 560); VW = w / sc; VH = h / sc; yo = (VH - 540) * .55; if (scr === 'map') sizeMap(); }
 addEventListener('resize', resize);
+// iPad/iPhone melden nach dem Drehen manchmal erst die alten Maße
+addEventListener('orientationchange', () => { for (const t of [100, 350, 800]) setTimeout(resize, t); });
+window.visualViewport?.addEventListener('resize', resize);
+new ResizeObserver(() => resize()).observe(cv);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const flakes = Array.from({ length: calm ? 0 : 60 }, (_, i) => ({ x: hash(i) * 2000, y: hash(i * 3) * 1000, r: 1.4 + hash(i * 7) * 2.6, v: 24 + hash(i * 5) * 40 }));
 function backdrop(ti, cam, t) {

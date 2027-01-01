@@ -81,6 +81,9 @@ h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:
 @media(max-height:480px){#touch.bahn #bL{bottom:82px}}
 #touch button[hidden]{display:none}
 #touch.aus{display:none}
+#dpad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:3px}
+#dpad button{padding:0;font-size:26px;touch-action:none;background:#fffdf7e6}#dpad [data-k=U]{grid-area:1/2}#dpad [data-k=L]{grid-area:2/1}#dpad [data-k=R]{grid-area:2/3}#dpad [data-k=D]{grid-area:3/2}
+@media(max-height:480px),(max-width:480px){#dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);right:6px;bottom:6px}#dpad button{font-size:20px;min-height:0;border-radius:12px}}
 #tip{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:8px 18px;text-align:center;width:max-content;max-width:min(520px,86vw);font-size:18px;pointer-events:none}
 /* Karten-Fenster */
 #modal{background:#141a3dB3;display:grid;place-items:center;padding:10px;overflow:auto;z-index:5}
@@ -183,6 +186,7 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 <section id="hud" hidden>
   <div class="bar"><button class="round" id="pause" aria-label="Pause"></button><div class="pill" id="hStars"></div><div class="pill" id="hGifts"></div><div class="pill" id="hZiel" hidden></div><div class="pill" id="hZeit" hidden></div><div class="sp"></div><div class="pill" id="hHearts"></div></div>
   <div id="auftrag" hidden></div><div id="tip" hidden></div>
+  <div id="dpad" hidden><button data-k="U" aria-label="Hoch">▲</button><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="D" aria-label="Runter">▼</button></div>
   <div id="touch"><button id="bL" aria-label="Nach links"></button><button id="bR" aria-label="Nach rechts"></button><button id="bJ" aria-label="Springen"></button></div>
 </section>
 
