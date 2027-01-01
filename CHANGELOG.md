@@ -1,5 +1,9 @@
 # Changelog – Onnis Heimweg
 
+## Version 2.6.3 (01.01.2027)
+
+- Die Knöpfe und Anzeigen oben überlappen nicht mehr: Auf schmalen Bildschirmen stehen sie jetzt ordentlich in zwei Reihen
+
 ## Version 2.6.2 (01.01.2027)
 
 - Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln

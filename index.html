@@ -82,7 +82,9 @@ h1,h2{font-family:"Mountains of Christmas",Nunito,cursive;font-weight:700;color:
 #touch button[hidden]{display:none}
 #touch.aus{display:none}
 .ton{display:flex;gap:6px;flex:none}.ton .round{width:46px;height:46px;min-height:0}.ton svg{width:24px;height:24px}.ton .stumm{background:#d9d4c7}
-@media(max-width:600px){.bar .ton{position:absolute;right:10px;top:62px}#map .bar .ton{top:74px}#auftrag,#tip{top:114px!important}}
+@media(max-width:760px) and (min-width:601px){#hud .bar{gap:5px;padding:10px 8px}#hud .pill{padding:4px 8px;font-size:15px;min-height:40px;gap:4px}#hud .pill svg{width:18px;height:18px}#hud .ton{gap:4px}#hud .ton .round{width:42px;height:42px}#hZiel span{display:none}}
+@media(max-width:600px){#hud .bar{flex-wrap:wrap;row-gap:8px}#hud .bar::after{content:"";order:2;flex-basis:100%;height:0;margin-top:-8px}#pause{order:0}#hud .ton{order:1;margin-left:auto}#hud .bar>.pill{order:3}#hud .bar>.sp{order:4}#hud .bar>#hHearts{order:5}
+#map .bar{flex-wrap:wrap;align-content:flex-start;height:122px;row-gap:8px}#map .bar::after{content:"";order:2;flex-basis:100%;height:0;margin-top:-8px}#map .bar .ton{order:1}#mTour{order:3;margin-left:auto}#mHats{order:4}#mapScroll{top:122px!important}#auftrag,#tip{top:118px!important}}
 #dpad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:3px}
 #dpad button{padding:0;font-size:26px;touch-action:none;background:#fffdf7e6}#dpad [data-k=U]{grid-area:1/2}#dpad [data-k=L]{grid-area:2/1}#dpad [data-k=R]{grid-area:2/3}#dpad [data-k=D]{grid-area:3/2}
 @media(max-height:480px),(max-width:480px){#dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);right:6px;bottom:6px}#dpad button{font-size:20px;min-height:0;border-radius:12px}}
@@ -194,10 +196,10 @@ i.q{background:var(--gold)!important;border-radius:12px;padding:0 .35em;display:
 
 <section id="modal" class="screen" hidden></section>
 
-<script src="raetsel.js?v=2.5.0"></script>
-<script src="figuren.js?v=2.5.0"></script>
-<script src="spiele.js?v=2.5.0"></script>
-<script src="anleitung.js?v=2.5.0"></script>
-<script src="spiel.js?v=2.5.0"></script>
+<script src="raetsel.js?v=2.6.3"></script>
+<script src="figuren.js?v=2.6.3"></script>
+<script src="spiele.js?v=2.6.3"></script>
+<script src="anleitung.js?v=2.6.3"></script>
+<script src="spiel.js?v=2.6.3"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Onnis Heimweg: Ablauf, Physik, Bildschirme, Ton und Spielstand
-const VERSION = '2.6.2';
+const VERSION = '2.6.3';
 const CHANGELOG = [
+  ['2.6.3', '01.01.2027', ['Die Knöpfe und Anzeigen oben überlappen nicht mehr: Auf schmalen Bildschirmen stehen sie jetzt ordentlich in zwei Reihen']],
   ['2.6.2', '01.01.2027', ['Vorschule: Die Geschenke in Taunus kann Onni auch wieder im Sprung einsammeln', 'Labyrinth: Die Gans läuft immer dieselbe viereckige Runde, sodass man sie abpassen kann']],
   ['2.6.1', '01.01.2027', ['Anleitung um Ton-Tasten, Labyrinth-Steuerung, Gans, Plattform-Geschenke und Herzen ergänzt']],
   ['2.6.0', '01.01.2027', ['Musik und Geräusche schaltet man jetzt direkt oben im Spiel und auf der Landkarte an und aus, nicht mehr im Elternbereich', 'Taunus: mehr Schneemonster zum Drüberspringen', 'Taunus: Die Geschenke bekommt man nur noch, wenn Onni auf der Plattform steht', '2. Klasse: Ein Geschenk bringt ein verlorenes Herz zurück', 'Labyrinth: Die Gans watschelt jetzt durchs ganze Dorf, läuft geradeaus und biegt an Kreuzungen ab, ohne Nickerchen', 'Labyrinth: kein roter Kreis mehr beim Tippen']],
